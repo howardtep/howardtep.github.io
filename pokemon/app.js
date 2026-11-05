@@ -52,6 +52,7 @@ let queue = [];
 let current = null;
 let hintLevel = 0;
 let locked = false; // during the "correct!" / "it was..." pause
+let skipped = []; // ids skipped this session, most recent last (for the Back button)
 
 function inFilter(p) { return !state.gens.length || state.gens.includes(p.gen); }
 function buildQueue() {
@@ -86,6 +87,7 @@ function showNext() {
   $("#quiz-card").classList.remove("hidden");
   $("#done-card").classList.add("hidden");
   current = BY_ID.get(queue[0]);
+  updateBackBtn();
   const pic = $("#pic");
   pic.classList.toggle("sil", state.silhouette);
   pic.classList.add("loading-img");
@@ -139,11 +141,30 @@ function skip() {
   if (locked || !current) return;
   session.skipped++;
   session.streak = 0;
+  skipped = skipped.filter((id) => id !== current.id);
+  skipped.push(current.id);
   moveCurrentToBack();
   renderSession();
   showNext();
 }
 $("#skip-btn").addEventListener("click", skip);
+
+function goBack() {
+  if (locked) return;
+  skipped = skipped.filter((id) => !named.has(id) && id !== current?.id);
+  const id = skipped.pop();
+  if (id === undefined) return updateBackBtn();
+  session.skipped = Math.max(0, session.skipped - 1);
+  queue = [id, ...queue.filter((x) => x !== id)];
+  renderSession();
+  showNext();
+}
+$("#back-btn").addEventListener("click", goBack);
+function updateBackBtn() {
+  const n = skipped.filter((id) => !named.has(id) && id !== current?.id).length;
+  $("#back-btn").disabled = !n;
+  $("#back-btn").textContent = n > 1 ? `← Back (${n})` : "← Back";
+}
 
 $("#reveal-btn").addEventListener("click", () => {
   if (locked || !current) return;
