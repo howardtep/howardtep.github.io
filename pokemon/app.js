@@ -47,12 +47,15 @@ function isCorrect(guess, p) {
   return answersFor(p).some((ans) => g === ans || (state.lenient && ans.length >= 5 && g.length >= 4 && lev1(g, ans)));
 }
 
-// ---------- queue ----------
-let queue = [];
-let current = null;
+// ---------- queue + history ----------
+let queue = [];      // unnamed ids still to do; queue[0] is the one being quizzed
+let current = null;  // Pokémon on screen
 let hintLevel = 0;
-let locked = false; // during the "correct!" / "it was..." pause
-let skipped = []; // ids skipped or given up this session, most recent last (for the Back button)
+let locked = false;  // input disabled: during the "correct!" / "it was..." pause, or reviewing
+let reviewing = false; // looking back at one already named
+let hist = [];       // every Pokémon shown, in order (like browser history)
+let pos = -1;        // index in hist of the one on screen
+let pendingTimer = null;
 
 function inFilter(p) { return !state.gens.length || state.gens.includes(p.gen); }
 function buildQueue() {
@@ -66,16 +69,10 @@ function buildQueue() {
 }
 function preload() { queue.slice(1, 4).forEach((id) => { new Image().src = ART(id); }); }
 
+// Show a brand-new Pokémon from the front of the queue.
 function showNext() {
-  locked = false;
-  hintLevel = 0;
+  clearTimeout(pendingTimer);
   queue = queue.filter((id) => !named.has(id));
-  const guess = $("#guess");
-  guess.value = "";
-  guess.classList.remove("good");
-  $("#answer").className = "answer";
-  $("#answer").innerHTML = "&nbsp;";
-  $("#hint").innerHTML = "&nbsp;";
   if (!queue.length) {
     current = null;
     $("#quiz-card").classList.add("hidden");
@@ -84,12 +81,52 @@ function showNext() {
     $("#done-text").textContent = `Every Pokémon in ${scope} is named. Pick other generations above, or reset in Settings to go again.`;
     return;
   }
+  hist = hist.slice(0, pos + 1);
+  hist.push(queue[0]);
+  if (hist.length > 300) hist.shift();
+  pos = hist.length - 1;
+  display(queue[0]);
+}
+
+// Forward: walk forward through history first, then new Pokémon.
+function advance() {
+  clearTimeout(pendingTimer);
+  if (pos < hist.length - 1) { pos++; display(hist[pos]); }
+  else showNext();
+}
+
+function goBack() {
+  clearTimeout(pendingTimer);
+  if (pos <= 0) return;
+  pos--;
+  display(hist[pos]);
+}
+
+function display(id) {
+  hintLevel = 0;
+  current = BY_ID.get(id);
+  reviewing = named.has(id);
+  locked = reviewing;
+  if (!reviewing) queue = [id, ...queue.filter((x) => x !== id)];
   $("#quiz-card").classList.remove("hidden");
   $("#done-card").classList.add("hidden");
-  current = BY_ID.get(queue[0]);
-  updateBackBtn();
+
+  const guess = $("#guess");
+  guess.value = "";
+  guess.classList.remove("good");
+  guess.disabled = reviewing;
+  guess.placeholder = reviewing ? "Already named ✓" : "Type the name…";
+  $("#hint").innerHTML = "&nbsp;";
+  $("#hint-btn").disabled = reviewing;
+  $("#reveal-btn").disabled = reviewing;
+  $("#skip-btn").textContent = reviewing ? "Next →" : "Skip";
+  $("#back-btn").disabled = pos <= 0;
+  const ans = $("#answer");
+  if (reviewing) { ans.className = "answer good"; ans.textContent = `✓ ${current.name}  #${current.id}`; }
+  else { ans.className = "answer"; ans.innerHTML = "&nbsp;"; }
+
   const pic = $("#pic");
-  pic.classList.toggle("sil", state.silhouette);
+  pic.classList.toggle("sil", state.silhouette && !reviewing);
   pic.classList.add("loading-img");
   $("#loading").classList.remove("hidden");
   $("#loading").textContent = "Loading…";
@@ -97,7 +134,8 @@ function showNext() {
   pic.onerror = () => { $("#loading").textContent = "Image failed to load — try Skip."; };
   pic.src = ART(current.id);
   preload();
-  if (matchMedia("(pointer: fine)").matches) guess.focus();
+  if (reviewing) $("#skip-btn").focus();
+  else if (matchMedia("(pointer: fine)").matches) guess.focus();
 }
 
 function reveal(good) {
@@ -119,10 +157,13 @@ function onCorrect() {
   $("#guess").classList.add("good");
   reveal(true);
   renderProgress();
-  setTimeout(showNext, 1000);
+  pendingTimer = setTimeout(advance, 1000);
 }
 
-function moveCurrentToBack() { queue.push(queue.shift()); }
+function moveCurrentToBack() {
+  queue = queue.filter((x) => x !== current.id);
+  queue.push(current.id);
+}
 
 $("#guess").addEventListener("input", () => {
   if (!locked && current && isCorrect($("#guess").value, current)) onCorrect();
@@ -138,43 +179,26 @@ $("#guess").addEventListener("keydown", (e) => {
 });
 
 function skip() {
-  if (locked || !current) return;
+  if (!current) return;
+  if (reviewing) return advance();
+  if (locked) return;
   session.skipped++;
   session.streak = 0;
-  skipped = skipped.filter((id) => id !== current.id);
-  skipped.push(current.id);
   moveCurrentToBack();
   renderSession();
-  showNext();
+  advance();
 }
 $("#skip-btn").addEventListener("click", skip);
-
-function goBack() {
-  if (locked) return;
-  skipped = skipped.filter((id) => !named.has(id) && id !== current?.id);
-  const id = skipped.pop();
-  if (id === undefined) return updateBackBtn();
-  queue = [id, ...queue.filter((x) => x !== id)];
-  renderSession();
-  showNext();
-}
 $("#back-btn").addEventListener("click", goBack);
-function updateBackBtn() {
-  const n = skipped.filter((id) => !named.has(id) && id !== current?.id).length;
-  $("#back-btn").disabled = !n;
-  $("#back-btn").textContent = n > 1 ? `← Back (${n})` : "← Back";
-}
 
 $("#reveal-btn").addEventListener("click", () => {
   if (locked || !current) return;
   session.revealed++;
   session.streak = 0;
-  skipped = skipped.filter((id) => id !== current.id);
-  skipped.push(current.id);
   reveal(false);
   moveCurrentToBack();
   renderSession();
-  setTimeout(showNext, 2200);
+  pendingTimer = setTimeout(advance, 2200);
 });
 
 $("#hint-btn").addEventListener("click", () => {

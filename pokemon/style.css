@@ -85,3 +85,4 @@ main { max-width: 720px; margin: 0 auto; padding: 1rem; padding-bottom: 3rem; }
   #tabs { width: 100%; justify-content: space-around; }
   .answer { font-size: 1.4rem; }
 }
+.btn:disabled { opacity: .4; cursor: default; }
