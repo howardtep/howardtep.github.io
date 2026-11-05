@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#1b1714" />
+  <title>Guitar Practice</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎸</text></svg>" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="top">
+    <h1>🎸 Guitar Practice</h1>
+    <nav id="tabs">
+      <button data-tab="home" class="active">Home</button>
+      <button data-tab="tuner">Tuner</button>
+      <button data-tab="chords">Chords</button>
+      <button data-tab="changes">Changes</button>
+      <button data-tab="practice">Practice</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- HOME -->
+    <section id="home" class="tab active">
+      <div class="stats">
+        <div class="stat"><span id="stat-streak">0</span><small>day streak</small></div>
+        <div class="stat"><span id="stat-today">0</span><small>min today</small></div>
+        <div class="stat"><span id="stat-week">0</span><small>min this week</small></div>
+      </div>
+
+      <div class="card">
+        <h2>Start here</h2>
+        <p class="muted">Brand new? Work down this list. Tick things off as you go.</p>
+        <ul id="checklist" class="checklist"></ul>
+      </div>
+
+      <div class="card">
+        <h2>Holding the guitar</h2>
+        <ul class="tips">
+          <li><b>Dominant hand</b> strums over the soundhole. <b>Other hand</b> presses strings on the neck.</li>
+          <li>The <b>thickest string</b> is on top (nearest your face).</li>
+          <li>Press with your <b>fingertips</b>, just behind the metal fret, not on top of it.</li>
+          <li>Sore fingertips for the first ~2 weeks is normal. Short daily sessions beat long weekly ones.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h2>Lessons</h2>
+        <p>Use this app for drills; learn technique from video:</p>
+        <ul class="links">
+          <li><a href="https://www.justinguitar.com/" target="_blank" rel="noopener">JustinGuitar</a> — free Beginner Course, start at Grade 1</li>
+          <li><a href="https://www.youtube.com/@JustinGuitar" target="_blank" rel="noopener">JustinGuitar on YouTube</a></li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h2>Your data</h2>
+        <p class="muted">Progress is saved in this browser. Export a backup to move it to another device.</p>
+        <div class="row">
+          <button id="export-btn" class="btn">Export backup</button>
+          <label class="btn">Import backup<input type="file" id="import-file" accept=".json" hidden /></label>
+        </div>
+      </div>
+    </section>
+
+    <!-- TUNER -->
+    <section id="tuner" class="tab">
+      <div class="card center">
+        <button id="mic-btn" class="btn big primary">Start tuner (uses mic)</button>
+        <p id="mic-status" class="muted"></p>
+        <div class="tuner-display" id="tuner-display">
+          <div class="tuner-note"><span id="t-note">–</span><sub id="t-oct"></sub></div>
+          <div class="meter">
+            <div class="meter-scale"><span>-50</span><span>0</span><span>+50</span></div>
+            <div class="meter-track"><div class="meter-zone"></div><div id="t-needle" class="needle"></div></div>
+          </div>
+          <div id="t-hint" class="tuner-hint">Pluck one string</div>
+          <div id="t-freq" class="muted small"></div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Strings</h2>
+        <p class="muted">Tap a string to hear its reference note and focus the tuner on it. <b>Auto</b> detects whichever string you pluck.</p>
+        <div id="string-btns" class="string-btns"></div>
+        <ul class="tips small">
+          <li>Flat (too low) → <b>tighten</b> the peg. Sharp (too high) → <b>loosen</b> it.</li>
+          <li>Turn slowly — a small turn changes a lot. If you overshoot, go below and come back up.</li>
+          <li>Tune in a quiet room; pluck firmly and let the string ring.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- CHORDS -->
+    <section id="chords" class="tab">
+      <div class="card">
+        <p class="muted">Tap a chord to hear it. Numbers are fingers: 1 index, 2 middle, 3 ring, 4 pinky. <b>X</b> = don't play that string, <b>O</b> = play it open. Mark chords as learned.</p>
+      </div>
+      <div id="chord-groups"></div>
+    </section>
+
+    <!-- CHANGES -->
+    <section id="changes" class="tab">
+      <div class="card">
+        <h2>One-minute changes</h2>
+        <p class="muted">Pick two chords. Switch back and forth for 60 seconds — strum once each time — and count every clean change out loud. Enter your count at the end. Aim to beat your best, not to be fast and sloppy.</p>
+        <div class="pair-select">
+          <select id="pair-a"></select>
+          <span>↔</span>
+          <select id="pair-b"></select>
+        </div>
+        <div id="pair-suggest" class="chips"></div>
+      </div>
+
+      <div class="card">
+        <div id="pair-diagrams" class="pair-diagrams"></div>
+        <div class="changes-timer">
+          <div id="ch-clock" class="clock">60</div>
+          <div id="ch-msg" class="muted">Get your fingers on the first chord, then press Start.</div>
+          <button id="ch-start" class="btn big primary">Start</button>
+          <div id="ch-result" class="ch-result hidden">
+            <p>How many changes?</p>
+            <div class="stepper">
+              <button class="btn" data-step="-5">−5</button>
+              <button class="btn" data-step="-1">−1</button>
+              <input id="ch-count" type="number" min="0" value="0" inputmode="numeric" />
+              <button class="btn" data-step="1">+1</button>
+              <button class="btn" data-step="5">+5</button>
+            </div>
+            <div class="row center">
+              <button id="ch-save" class="btn primary">Save</button>
+              <button id="ch-discard" class="btn">Discard</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 id="ch-hist-title">History</h2>
+        <div id="ch-chart"></div>
+        <h3>All pairs</h3>
+        <table class="table" id="ch-table"></table>
+      </div>
+    </section>
+
+    <!-- PRACTICE -->
+    <section id="practice" class="tab">
+      <div class="card">
+        <h2>Today's routine</h2>
+        <div id="routine-runner" class="routine-runner">
+          <div id="r-current" class="r-current">Ready</div>
+          <div id="r-clock" class="clock">0:00</div>
+          <div id="r-next" class="muted"></div>
+          <div class="row center">
+            <button id="r-start" class="btn big primary">Start routine</button>
+            <button id="r-skip" class="btn hidden">Skip →</button>
+            <button id="r-stop" class="btn hidden">Stop</button>
+          </div>
+        </div>
+        <details>
+          <summary>Edit routine</summary>
+          <ul id="routine-list" class="routine-list"></ul>
+          <div class="row">
+            <button id="r-add" class="btn">+ Add step</button>
+            <button id="r-reset" class="btn">Reset to default</button>
+          </div>
+        </details>
+      </div>
+
+      <div class="card">
+        <h2>Free practice</h2>
+        <p class="muted">Just playing? Run the stopwatch so it counts toward your streak.</p>
+        <div class="row center">
+          <div id="free-clock" class="clock small-clock">0:00</div>
+          <button id="free-btn" class="btn primary">Start</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Metronome</h2>
+        <div class="metro">
+          <div id="metro-dots" class="metro-dots"><i></i><i></i><i></i><i></i></div>
+          <div class="metro-bpm"><span id="bpm-val">70</span> BPM</div>
+          <input id="bpm" type="range" min="40" max="200" value="70" />
+          <div class="row center">
+            <button class="btn" data-bpm="-5">−5</button>
+            <button id="metro-btn" class="btn primary">Start</button>
+            <button class="btn" data-bpm="5">+5</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Last 5 weeks</h2>
+        <div id="calendar" class="calendar"></div>
+        <p class="muted small">Darker = more minutes. A day counts toward your streak at 5+ minutes.</p>
+      </div>
+    </section>
+  </main>
+
+  <script src="chords.js"></script>
+  <script src="audio.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
