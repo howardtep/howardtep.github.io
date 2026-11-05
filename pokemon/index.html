@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#16181d" />
   <title>Name Every Pokémon</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='46' fill='%23fff' stroke='%23222' stroke-width='6'/><path d='M4 50a46 46 0 0 1 92 0z' fill='%23e3350d' stroke='%23222' stroke-width='6'/><circle cx='50' cy='50' r='13' fill='%23fff' stroke='%23222' stroke-width='6'/></svg>" />
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="style.css?v=3" />
 </head>
 <body>
   <header class="top">
@@ -35,12 +35,12 @@
         <div id="hint" class="hint">&nbsp;</div>
         <input id="guess" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type the name…" />
         <div class="row center">
-          <button id="back-btn" class="btn" disabled title="Go back to the last one you skipped">← Back</button>
+          <button id="back-btn" class="btn" disabled title="Go back to the last one you skipped or gave up on">← Back</button>
           <button id="hint-btn" class="btn">Hint</button>
           <button id="skip-btn" class="btn">Skip</button>
           <button id="reveal-btn" class="btn">Give up</button>
         </div>
-        <p class="muted small center">No time limit. Skipped and given-up Pokémon come back later — or hit ← Back to return to the last one you skipped. Progress saves automatically.</p>
+        <p class="muted small center">No time limit. Skipped and given-up Pokémon come back later — or hit ← Back to return to them. Progress saves automatically.</p>
       </div>
 
       <div id="done-card" class="card center hidden">
@@ -83,7 +83,7 @@
     </section>
   </main>
 
-  <script src="data.js"></script>
-  <script src="app.js"></script>
+  <script src="data.js?v=3"></script>
+  <script src="app.js?v=3"></script>
 </body>
 </html>

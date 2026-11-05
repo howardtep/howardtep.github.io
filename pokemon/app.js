@@ -52,7 +52,7 @@ let queue = [];
 let current = null;
 let hintLevel = 0;
 let locked = false; // during the "correct!" / "it was..." pause
-let skipped = []; // ids skipped this session, most recent last (for the Back button)
+let skipped = []; // ids skipped or given up this session, most recent last (for the Back button)
 
 function inFilter(p) { return !state.gens.length || state.gens.includes(p.gen); }
 function buildQueue() {
@@ -154,7 +154,6 @@ function goBack() {
   skipped = skipped.filter((id) => !named.has(id) && id !== current?.id);
   const id = skipped.pop();
   if (id === undefined) return updateBackBtn();
-  session.skipped = Math.max(0, session.skipped - 1);
   queue = [id, ...queue.filter((x) => x !== id)];
   renderSession();
   showNext();
@@ -170,6 +169,8 @@ $("#reveal-btn").addEventListener("click", () => {
   if (locked || !current) return;
   session.revealed++;
   session.streak = 0;
+  skipped = skipped.filter((id) => id !== current.id);
+  skipped.push(current.id);
   reveal(false);
   moveCurrentToBack();
   renderSession();
