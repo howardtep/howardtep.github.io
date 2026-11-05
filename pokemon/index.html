@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#16181d" />
+  <title>Name Every Pokémon</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='46' fill='%23fff' stroke='%23222' stroke-width='6'/><path d='M4 50a46 46 0 0 1 92 0z' fill='%23e3350d' stroke='%23222' stroke-width='6'/><circle cx='50' cy='50' r='13' fill='%23fff' stroke='%23222' stroke-width='6'/></svg>" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="top">
+    <h1>Name Every Pokémon</h1>
+    <div class="progress-wrap">
+      <div class="progress"><div id="progress-bar"></div></div>
+      <span id="progress-text">0 / 1025</span>
+    </div>
+    <nav id="tabs">
+      <button data-tab="quiz" class="active">Quiz</button>
+      <button data-tab="dex">Pokédex</button>
+      <button data-tab="settings">Settings</button>
+    </nav>
+  </header>
+
+  <main>
+    <section id="quiz" class="tab active">
+      <div id="gen-chips" class="chips"></div>
+
+      <div class="card quiz-card" id="quiz-card">
+        <div class="pic-wrap">
+          <div id="loading" class="loading">Loading…</div>
+          <img id="pic" alt="Who's that Pokémon?" draggable="false" />
+        </div>
+        <div id="answer" class="answer">&nbsp;</div>
+        <div id="hint" class="hint">&nbsp;</div>
+        <input id="guess" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type the name…" />
+        <div class="row center">
+          <button id="hint-btn" class="btn">Hint</button>
+          <button id="skip-btn" class="btn">Skip</button>
+          <button id="reveal-btn" class="btn">Give up</button>
+        </div>
+        <p class="muted small center">No time limit. Skipped and given-up Pokémon come back later. Progress saves automatically.</p>
+      </div>
+
+      <div id="done-card" class="card center hidden">
+        <h2>🎉 You named them all!</h2>
+        <p id="done-text"></p>
+      </div>
+
+      <div class="card session">
+        <span>This session: <b id="s-named">0</b> named · <b id="s-skipped">0</b> skipped · <b id="s-revealed">0</b> given up</span>
+        <span id="streak-wrap">Streak: <b id="s-streak">0</b></span>
+      </div>
+    </section>
+
+    <section id="dex" class="tab">
+      <div class="card">
+        <p class="muted">Every Pokémon you've named shows up here. Tap a <b>?</b> to quiz yourself on that one.</p>
+        <label class="inline"><input type="checkbox" id="dex-missing" /> Show only missing</label>
+      </div>
+      <div id="dex-list"></div>
+    </section>
+
+    <section id="settings" class="tab">
+      <div class="card">
+        <h2>Quiz options</h2>
+        <label class="opt"><input type="checkbox" id="opt-silhouette" /> <span><b>Silhouette mode</b> — show a black shadow until you guess it ("Who's that Pokémon?")</span></label>
+        <label class="opt"><input type="checkbox" id="opt-lenient" /> <span><b>Forgive small typos</b> — accept one wrong letter on names 5+ letters long</span></label>
+        <label class="opt"><input type="checkbox" id="opt-order" /> <span><b>Pokédex order</b> — go #1, #2, #3… instead of random</span></label>
+      </div>
+      <div class="card">
+        <h2>Progress</h2>
+        <div id="gen-progress"></div>
+        <div class="row">
+          <button id="export-btn" class="btn">Export backup</button>
+          <label class="btn">Import backup<input type="file" id="import-file" accept=".json" hidden /></label>
+          <button id="reset-btn" class="btn danger">Reset all progress</button>
+        </div>
+        <p id="data-msg" class="muted small"></p>
+      </div>
+      <p class="muted small">Pokémon and all related names and images are © Nintendo, Game Freak and The Pokémon Company. Fan-made quiz; data and images from <a href="https://pokeapi.co" target="_blank" rel="noopener">PokeAPI</a>.</p>
+    </section>
+  </main>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
