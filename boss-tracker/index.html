@@ -1,0 +1,513 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src https://boss-tracker-sync.howardtep.workers.dev https://discord.com https://*.discord.com https://discordapp.com; base-uri 'none'; form-action 'none'">
+<title>Boss Tracker</title>
+<link rel="icon" href="icon.png">
+<meta name="description" content="MapleStory Heroic boss clear and crystal income tracker with Discord summaries">
+<style>@font-face{font-family:Bricolage Grotesque;src:url(fonts/bricolage-grotesque.woff2) format("woff2");font-weight:200 800;font-display:swap}@font-face{font-family:Figtree;src:url(fonts/figtree.woff2) format("woff2");font-weight:300 900;font-display:swap}@font-face{font-family:JetBrains Mono;src:url(fonts/jetbrains-mono.woff2) format("woff2");font-weight:100 800;font-display:swap}</style>
+<style>
+/* Layout: a status header with reset clocks, a summary strip, then one card per character in a wrapping grid; history and settings below. */
+:root{
+--bg:#f1f2f7; --surface:#ffffff; --sunk:#e8e9f2; --ink:#1b1d2a; --muted:#5f6380; --line:#dcdeea;
+--crystal:#5b3fd0; --crystal-soft:#ece8fd; --meso:#9a6b0c; --good:#23804f; --good-soft:#e2f4ea; --warn:#b4431f; --warn-soft:#fbe9e2;
+--f-display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+--f-body:"Figtree", "Segoe UI", system-ui, sans-serif;
+--f-mono:"JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+--r:10px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+--bg:#11121b; --surface:#1a1c29; --sunk:#232537; --ink:#ecedf6; --muted:#9a9eba; --line:#2d3046;
+--crystal:#a491ff; --crystal-soft:#2a2550; --meso:#e6b64c; --good:#52c78a; --good-soft:#173528; --warn:#f08460; --warn-soft:#3d2219; color-scheme:dark}}
+:root[data-theme="dark"]{
+--bg:#11121b; --surface:#1a1c29; --sunk:#232537; --ink:#ecedf6; --muted:#9a9eba; --line:#2d3046;
+--crystal:#a491ff; --crystal-soft:#2a2550; --meso:#e6b64c; --good:#52c78a; --good-soft:#173528; --warn:#f08460; --warn-soft:#3d2219; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--f-body)}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 16px 64px;display:grid;gap:28px}
+h1,h2,h3{font-family:var(--f-display);margin:0;text-wrap:balance;letter-spacing:-.01em}
+h1{font-size:clamp(1.7rem,4vw,2.4rem);font-weight:800}
+h2{font-size:1.25rem;font-weight:800}
+.eyebrow{font:600 .72rem/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--crystal);outline-offset:2px}
+header.top{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:flex-end;justify-content:space-between}
+header.top .title{display:grid;gap:6px}
+header.top .top-right{display:grid;gap:10px;justify-items:end;margin-left:auto}
+.top-meta{display:flex;align-items:center;gap:12px}
+.theme-seg button{padding:4px 10px;font-size:.76rem}
+.app-version{font-size:.72rem;color:var(--muted);letter-spacing:.04em}
+.clocks{display:flex;flex-wrap:wrap;gap:8px}
+.clock{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 14px;display:flex;gap:8px;align-items:baseline}
+.clock b{font:600 .9rem var(--f-mono)}
+.clock span{font-size:.8rem;color:var(--muted)}
+/* One strip; inner dividers come from each cell's left/top shadow, and the outer ones are clipped. */
+.summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.stat{padding:16px 18px;display:grid;gap:4px;align-content:start;box-shadow:-1px 0 0 var(--line),0 -1px 0 var(--line)}
+.stat .v{font:600 1.5rem/1.2 var(--f-mono)}
+.meso-amt{color:var(--meso)}
+.of-max{color:var(--muted);font-size:.72em}
+.card-meta .of-max{font-size:1em}
+.earn-bar{height:5px;border-radius:3px;background:var(--sunk);overflow:hidden;margin-block:4px 2px}
+.earn-bar i{display:block;height:100%;background:var(--meso)}
+.chars{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:16px;align-items:stretch}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);display:grid;min-width:0;overflow:hidden}
+.card.main{border-color:var(--crystal)}
+.card-head{position:relative;padding:14px 16px 10px 32px;display:grid;gap:8px;border-bottom:1px solid var(--line);cursor:grab;user-select:none}
+.grip{position:absolute;left:6px;top:14px;width:20px;height:28px;display:grid;place-items:center;background:none;border:0;border-radius:5px;color:var(--muted);opacity:.6;cursor:grab}
+.card-head:hover .grip,.grip:focus-visible{opacity:1;background:var(--sunk)}
+.card.dragging{opacity:.4}
+.card.drop-before{box-shadow:-4px 0 0 var(--crystal)}
+.card.drop-after{box-shadow:4px 0 0 var(--crystal)}
+.chars.one-col .card.drop-before{box-shadow:0 -4px 0 var(--crystal)}
+.chars.one-col .card.drop-after{box-shadow:0 4px 0 var(--crystal)}
+.runs-tools{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center}
+.filter{display:flex;flex-wrap:wrap;align-items:center;gap:6px;color:var(--muted);font-size:.88rem}
+.filter span{margin-right:4px}
+.filter button{background:none;border:0;border-radius:8px;padding:6px 12px;font-weight:600;font-size:.88rem;color:var(--ink)}
+.filter button:hover{background:var(--sunk)}
+.filter button[aria-pressed="true"]{background:var(--meso);color:var(--bg)}
+.card-title{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.card-title h3{font-size:1.15rem;overflow-wrap:anywhere}
+.role{font:600 .68rem/1 var(--f-mono);letter-spacing:.06em;text-transform:uppercase;padding:4px 7px;border-radius:5px;background:var(--sunk);color:var(--muted)}
+.card.main .role{background:var(--crystal-soft);color:var(--crystal)}
+.card-meta{display:flex;justify-content:space-between;gap:8px;font-size:.85rem}
+.cap{display:grid;gap:4px}
+.cap-bar{height:6px;border-radius:3px;background:var(--sunk);overflow:hidden;display:flex}
+.cap-bar i{display:block;background:var(--crystal);height:100%}
+.cap-bar i.over{background:var(--good)}
+.cap-row{display:flex;justify-content:space-between;font-size:.78rem;color:var(--muted)}
+.cap-of{opacity:.75}
+.cap-row .extra{color:var(--muted);font-family:var(--f-body)}
+/* Boss table: the same five columns in every row and every card. */
+.group{display:grid}
+.group + .group{border-top:1px solid var(--line)}
+.row{display:grid;grid-template-columns:44px 40px minmax(0,1fr) 58px 84px;align-items:stretch;min-height:44px}
+.row > *{display:flex;align-items:center;min-width:0}
+.row > .c-check{justify-content:center}
+.row > .c-party,.row > .c-meso{border-left:1px solid var(--line);padding:0 12px}
+.row > .c-party{justify-content:center}
+.row > .c-meso{justify-content:flex-end}
+.ghead{min-height:32px;background:var(--sunk);border-bottom:1px solid var(--line)}
+.ghead > *{font:600 .68rem/1 var(--f-mono);letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.ghead > .c-name{grid-column:1 / 4;padding:0 10px 0 16px;justify-content:space-between;gap:8px}
+.ghead.done > .c-name{color:var(--good)}
+.ghead .c-name > span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini{white-space:nowrap;flex:none}
+.mini{background:none;border:1px solid var(--line);border-radius:6px;padding:3px 8px;font:600 .68rem/1.2 var(--f-mono);letter-spacing:.04em;text-transform:none;color:var(--crystal)}
+.mini:hover{border-color:var(--crystal)}
+.ghead.done .mini{color:var(--muted)}
+.boss{width:100%;text-align:left;background:none;border:0;padding:0;color:inherit}
+.boss + .boss,.boss + .empty-group{border-top:1px solid var(--line)}
+.bicon{width:28px;height:28px;border-radius:6px;object-fit:cover;flex:none;background:var(--sunk);display:grid;place-items:center;font:600 .75rem var(--f-display);color:var(--muted)}
+.c-name{padding:6px 10px 6px 2px}
+.party{font:.78rem var(--f-mono);color:var(--muted)}
+.party.grouped{color:var(--crystal);font-weight:600}
+.boss[aria-pressed="true"] .bicon{opacity:.45;filter:grayscale(1)}
+.sprite{width:64px;height:64px;flex:none;border-radius:8px;background:var(--sunk);display:grid;place-items:center;overflow:hidden}
+.sprite img{width:100%;height:100%;object-fit:contain}
+.sprite.ph{font:800 1.4rem var(--f-display);color:var(--muted)}
+.ident{display:flex;gap:12px;align-items:center;min-width:0}
+.ident .who{display:grid;gap:2px;min-width:0;flex:1}
+.world{font-size:.78rem;color:var(--muted)}
+.lookup{display:flex;gap:8px;align-items:end;flex-wrap:wrap}
+.lookup .f{flex:1;min-width:180px}
+.region-seg button{padding:8px 12px}
+.lookup-msg{font-size:.85rem;min-height:1.3em}
+.lookup-msg.err{color:var(--warn)}
+.lookup-msg.ok{color:var(--good)}
+.boss:hover{background:color-mix(in srgb, var(--sunk) 60%, transparent)}
+.box{width:18px;height:18px;border-radius:5px;border:1.5px solid var(--muted);display:grid;place-items:center}
+.boss[aria-pressed="true"] .box{background:var(--good);border-color:var(--good)}
+.boss[aria-pressed="true"] .box::after{content:"";width:9px;height:5px;border:2px solid var(--surface);border-top:0;border-right:0;transform:translateY(-1px) rotate(-45deg)}
+.boss[aria-pressed="true"] .bname{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--line)}
+.bname{min-width:0;overflow-wrap:anywhere;display:grid;line-height:1.3}
+.bname small{color:var(--muted);font-size:.74rem}
+.price{font:.82rem var(--f-mono);color:var(--meso)}
+.price.unset{color:var(--muted)}
+.card-foot{padding:10px 16px;display:flex;justify-content:flex-end;border-top:1px solid var(--line);background:var(--sunk)}
+.link{background:none;border:0;color:var(--crystal);font-weight:600;padding:4px 0;font-size:.88rem}
+.empty-group{padding:12px 16px;font-size:.85rem;color:var(--muted)}
+.btn{border-radius:8px;padding:8px 14px;font-weight:600;border:1px solid var(--line);background:var(--surface)}
+.btn.primary{background:var(--crystal);border-color:var(--crystal);color:var(--surface)}
+.btn.danger{color:var(--warn);border-color:var(--warn)}
+.btn.danger.armed{background:var(--warn);color:var(--surface)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px;display:grid;gap:16px;min-width:0}
+.panel-head{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+label.f{display:grid;gap:4px;font-size:.82rem;color:var(--muted)}
+.combo-box{position:relative;display:grid}
+.combo-menu{position:absolute;top:calc(100% + 4px);left:0;right:0;z-index:30;max-height:260px;overflow-y:auto;margin:0;padding:4px;list-style:none;background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:0 16px 34px -14px rgba(0,0,0,.65)}
+.combo-menu li{padding:7px 10px;border-radius:7px;color:var(--ink);font-size:.88rem;cursor:pointer}
+.combo-menu li:hover{background:var(--sunk)}
+.combo-menu li[aria-selected="true"]{background:var(--crystal-soft);color:var(--crystal);font-weight:600}
+.combo-menu li.combo-empty{color:var(--muted);cursor:default}
+label.f input,label.f select{background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:8px 10px;color:var(--ink);min-width:0}
+/* Pinned while scrolling the picker, so the weekly count is always in view. */
+/* Character editor: a modal with a pinned header, scrolling body and pinned footer. */
+.modal{padding:0;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);width:min(1100px, calc(100vw - 32px));max-height:calc(100vh - 48px);box-shadow:0 24px 60px -20px rgba(0,0,0,.6)}
+.modal::backdrop{background:rgba(8,9,15,.62)}
+.modal[open]{display:flex}
+.modal-form{display:flex;flex-direction:column;min-height:0;width:100%}
+.modal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line)}
+.modal-bar{padding:12px 20px;border-bottom:1px solid var(--line)}
+.modal-body{overflow-y:auto;padding:18px 20px 24px;display:grid;gap:16px;min-height:0}
+.modal-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 20px;border-top:1px solid var(--line);background:var(--sunk);border-radius:0 0 14px 14px}
+.icon-btn{display:grid;place-items:center;width:34px;height:34px;border-radius:8px;border:1px solid var(--line);background:none;color:var(--muted)}
+.icon-btn:hover{color:var(--ink);border-color:var(--muted)}
+.pick-sec{display:grid;gap:10px}
+.pick-sec h3{margin:6px 0 0}
+@media (prefers-reduced-motion:no-preference){.modal[open]{animation:modal-in .16s ease-out}@keyframes modal-in{from{opacity:0;transform:translateY(8px)}}}
+/* Boss cards: one tall card per boss, left to right then top to bottom. */
+.bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:12px}
+.bcard{display:grid;grid-template-rows:auto 1fr auto auto;gap:10px;padding:14px 12px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.bcard.on{border-color:var(--crystal);background:color-mix(in srgb, var(--crystal) 9%, var(--bg));box-shadow:inset 0 0 0 1px var(--crystal)}
+.bcard-top{display:grid;justify-items:center;gap:6px;text-align:center}
+/* Boss HP table */
+.hp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(236px,1fr));gap:14px;align-items:start}
+.hcard{border:1px solid var(--line);border-radius:12px;background:var(--bg);display:grid;gap:12px;padding:14px 12px}
+.hcard-top{display:flex;align-items:center;gap:10px;min-height:52px}
+.hcard-top .bicon{width:50px;height:50px;border-radius:50%;font-size:1.1rem;border:2px solid var(--line)}
+.hcard h4{margin:0;font:700 1rem/1.2 var(--f-display);text-wrap:balance}
+.hdiffs{display:flex;gap:2px;background:var(--sunk);border-radius:8px;padding:3px}
+.hdiffs button{flex:1;border:0;background:none;border-radius:6px;padding:5px 2px;font-size:.78rem;font-weight:600;color:var(--muted)}
+.hdiffs button[aria-pressed="true"]{background:var(--crystal);color:var(--surface)}
+.hstats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.hstat{border:1px solid var(--line);border-radius:8px;background:var(--surface);text-align:center;padding:6px 2px;display:grid;gap:2px}
+.hstat span{font:.62rem var(--f-mono);color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.hstat b{font:700 .92rem var(--f-mono)}
+.hphase{display:grid;gap:5px}
+.hphase-name{font-size:.82rem;color:var(--muted)}
+.hbars{display:flex;gap:4px}
+.hbars span{flex:1;min-width:0;background:#b91c1c;color:#fff;border-radius:4px;text-align:center;font:700 .78rem/1 var(--f-mono);padding:6px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.htotal{display:flex;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding-top:8px;font-size:.8rem;color:var(--muted)}
+.htotal b{color:var(--ink);font-family:var(--f-mono)}
+.bcard-icon .bicon{width:56px;height:56px;border-radius:12px;font-size:1.2rem}
+.bcard:not(.on) .bcard-icon .bicon{filter:saturate(.75)}
+.bcard h4{margin:0;font:700 .98rem/1.2 var(--f-display);text-wrap:balance}
+.bcard-cap{font:.7rem var(--f-mono);color:var(--muted);min-height:1em}
+.diffs{display:grid;gap:5px;align-content:start}
+.diff{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;padding:7px 10px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:.86rem;font-weight:600;text-align:left}
+.diff .num{font-size:.78rem;font-weight:500;color:var(--meso)}
+.diff:hover{border-color:var(--crystal)}
+.diff[aria-checked="true"]{background:var(--crystal);border-color:var(--crystal);color:var(--surface)}
+.diff[aria-checked="true"] .num{color:var(--surface)}
+.bparty{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:.8rem;color:var(--muted)}
+.bparty select{background:var(--surface);border:1px solid var(--line);border-radius:7px;padding:4px 6px;font:.8rem var(--f-mono);color:var(--ink);min-width:0;flex:1;max-width:110px}
+.bparty select:disabled{opacity:.45}
+.bshare{font-size:.78rem;color:var(--muted);text-align:center;border-top:1px dashed var(--line);padding-top:8px}
+.bshare b{color:var(--meso);font-weight:600}
+/* The bar is tinted by state: purple while picking, green at the limit, red when over.
+--wk is the state color; the background and border mix it into the surface. */
+.pick-bar{--wk:var(--crystal);display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;
+background:color-mix(in srgb, var(--wk) 16%, var(--surface));border:2px solid var(--wk);border-radius:10px;padding:10px 14px;box-shadow:0 8px 20px -10px rgba(0,0,0,.55)}
+.pick-bar:has(.wk-count.full){--wk:var(--good)}
+.pick-bar:has(.wk-count.over){--wk:var(--good)}
+.wk-count{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}
+.wk-label{font:700 .76rem/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--wk)}
+.wk-num{font-size:1.7rem;line-height:1;font-weight:600;color:var(--muted)}
+.wk-num b{color:var(--wk);font-weight:800}
+.wk-meter{width:140px;height:8px;border-radius:4px;background:color-mix(in srgb, var(--wk) 22%, var(--bg));overflow:hidden}
+.wk-meter i{display:block;height:100%;background:var(--wk);transition:width .15s}
+.wk-state{font-size:.9rem;font-weight:600;color:var(--wk)}
+.wk-daily{font-size:.82rem;color:var(--ink);opacity:.8;flex:1;min-width:160px}
+.wk-daily:empty{display:none}
+.wk-state{white-space:nowrap}
+.pick-bar .seg button{background:color-mix(in srgb, var(--surface) 70%, transparent)}
+@media (prefers-reduced-motion:reduce){.wk-meter i{transition:none}}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;flex:none}
+.seg button{background:var(--surface);border:0;padding:7px 12px;font-size:.85rem;font-weight:600;color:var(--muted)}
+.seg button + button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--crystal-soft);color:var(--crystal)}
+.actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font:600 .72rem var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+td.r,th.r{text-align:right}
+tr.now td{font-weight:600}
+.hbar{height:8px;border-radius:4px;background:var(--meso);min-width:2px}
+td.barcell{width:40%;min-width:120px}
+.price-in{width:120px;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:5px 8px;font:.85rem var(--f-mono);text-align:right}
+details.settings>summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center}
+details.settings>summary::-webkit-details-marker{display:none}
+details.settings>summary::after{content:"Show";font-size:.85rem;color:var(--crystal);font-weight:600}
+details.settings[open]>summary::after{content:"Hide"}
+.note{font-size:.85rem;color:var(--muted);max-width:65ch}
+.banner{background:var(--warn-soft);color:var(--warn);border-radius:8px;padding:10px 14px;font-size:.9rem}
+.update-bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:var(--crystal-soft);color:var(--ink);border:1px solid var(--crystal);border-radius:var(--r);padding:10px 12px 10px 16px;font-size:.92rem}
+.toast{background:var(--good-soft);color:var(--good);border-radius:8px;padding:10px 14px;font-size:.9rem}
+.discord-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.preview{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px 14px;font:.85rem/1.55 var(--f-mono);white-space:pre-wrap;overflow-wrap:anywhere;margin:0;max-height:320px;overflow:auto}
+.switch{display:flex;gap:8px;align-items:center;font-size:.9rem}
+.webhook-state{font-size:.85rem}
+.webhook-state.ok{color:var(--good)}
+.webhook-state.missing{color:var(--warn)}
+.emptystate{background:var(--surface);border:1px dashed var(--line);border-radius:var(--r);padding:28px;display:grid;gap:10px;justify-items:start}
+@media (prefers-reduced-motion:no-preference){.boss .box{transition:background .12s,border-color .12s}}
+/* ---------- MapleStory-style skin ----------
+Layered over the base styles above: aurora background, glassy panels, gradient accents,
+and blurred boss-art banners (--art, set inline from the boss icon) on cards. */
+:root{
+--grad-accent:linear-gradient(135deg,#4f7bff,#8b5cf6 60%,#b061ff);
+--grad-gold:linear-gradient(90deg,#f5b93a,#ffd876);
+--grad-good:linear-gradient(135deg,#2fbf71,#5ee0a0);
+--grad-hp:linear-gradient(180deg,#e0342f,#b3161b);
+--panel-bg:linear-gradient(180deg,color-mix(in srgb,var(--surface) 100%,#fff 3%),var(--surface));
+--edge:inset 0 1px 0 rgba(255,255,255,.7);
+--lift:0 10px 30px -18px rgba(40,30,90,.35);
+--glow-accent:0 0 0 1px color-mix(in srgb,var(--crystal) 55%,transparent),0 8px 28px -10px color-mix(in srgb,var(--crystal) 55%,transparent);
+--glow-main:0 0 0 1px #f2b84b,0 10px 34px -12px rgba(242,184,75,.55);
+--r:14px;
+}
+:root[data-theme="dark"]{--edge:inset 0 1px 0 rgba(255,255,255,.05);--lift:0 14px 40px -20px rgba(0,0,0,.8);
+--bg:#0b0c17; --surface:#151729; --sunk:#1e2138; --line:#2a2e4d; --muted:#9ea3c7}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--edge:inset 0 1px 0 rgba(255,255,255,.05);--lift:0 14px 40px -20px rgba(0,0,0,.8);
+--bg:#0b0c17; --surface:#151729; --sunk:#1e2138; --line:#2a2e4d; --muted:#9ea3c7}}
+body{background:
+radial-gradient(900px 520px at 8% -8%,color-mix(in srgb,#6d4dff 26%,transparent),transparent 70%),
+radial-gradient(800px 520px at 100% 0%,color-mix(in srgb,#2fa4ff 18%,transparent),transparent 70%),
+radial-gradient(900px 700px at 50% 120%,color-mix(in srgb,#b04dff 14%,transparent),transparent 70%),
+var(--bg);background-attachment:fixed;min-height:100vh}
+/* header */
+header.top .title h1{display:flex;align-items:center;gap:12px;
+background:linear-gradient(180deg,var(--ink) 30%,color-mix(in srgb,var(--crystal) 70%,var(--ink)));-webkit-background-clip:text;background-clip:text;color:transparent}
+header.top .title h1::before{content:"";width:.9em;height:.9em;flex:none;border-radius:4px;transform:rotate(45deg) scale(.78);
+background:var(--grad-accent);box-shadow:0 0 18px rgba(139,92,246,.7),inset 0 0 0 2px rgba(255,255,255,.35)}
+.eyebrow{color:color-mix(in srgb,var(--crystal) 55%,var(--muted))}
+.clock{background:color-mix(in srgb,var(--surface) 80%,transparent);backdrop-filter:blur(8px);box-shadow:var(--edge)}
+.clock::before{content:"";width:7px;height:7px;border-radius:50%;align-self:center;background:#5ee0a0;box-shadow:0 0 8px #5ee0a0}
+.clock:nth-child(2)::before{background:#a78bfa;box-shadow:0 0 8px #a78bfa}
+.clock:nth-child(3)::before{background:#f5b93a;box-shadow:0 0 8px #f5b93a}
+.seg{background:color-mix(in srgb,var(--surface) 80%,transparent)}
+.seg button[aria-pressed="true"]{background:var(--grad-accent);color:#fff}
+/* surfaces */
+.panel,.summary,.card,.emptystate{background:var(--panel-bg);box-shadow:var(--edge),var(--lift);border-color:var(--line)}
+.panel,.summary,.card{border-radius:var(--r)}
+/* summary strip */
+.stat{position:relative;padding:18px 20px 16px}
+.stat::before{content:"";position:absolute;left:20px;right:20px;top:0;height:2px;border-radius:0 0 2px 2px;opacity:.9}
+.stat:nth-child(1)::before{background:var(--grad-gold);box-shadow:0 0 12px rgba(245,185,58,.6)}
+.stat:nth-child(2)::before{background:var(--grad-accent);box-shadow:0 0 12px rgba(139,92,246,.6)}
+.stat:nth-child(3)::before{background:var(--grad-hp);box-shadow:0 0 12px rgba(224,52,47,.55)}
+.stat:nth-child(4)::before{background:linear-gradient(90deg,#2fa4ff,#7cd4ff);box-shadow:0 0 12px rgba(47,164,255,.55)}
+.stat .v{font-size:clamp(1.35rem,2.1vw,1.65rem);white-space:nowrap}
+/* Summary strip: four across on wide windows, 2x2 when the cells would get too narrow for the numbers, one column on very small windows. */
+.summary{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:1080px){.summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:520px){.summary{grid-template-columns:minmax(0,1fr)}}
+.earn-bar,.cap-bar{background:color-mix(in srgb,var(--sunk) 85%,#000 5%);box-shadow:inset 0 1px 2px rgba(0,0,0,.25)}
+.earn-bar i{background:var(--grad-gold);box-shadow:0 0 10px rgba(245,185,58,.55);border-radius:inherit}
+.cap-bar i{background:var(--grad-accent);box-shadow:0 0 10px rgba(139,92,246,.55);border-radius:inherit}
+.cap-bar i.over{background:var(--grad-good)}
+/* character cards */
+.card{transition:transform .15s ease,box-shadow .15s ease}
+.card.main{border-color:transparent;box-shadow:var(--edge),var(--glow-main)}
+.card-head{isolation:isolate;overflow:hidden;border-bottom-color:var(--line)}
+.card-head::before{content:"";position:absolute;inset:-30px;z-index:-2;background:var(--art,none) center 35%/cover no-repeat;filter:blur(20px) saturate(1.6);opacity:.6;transform:scale(1.15)}
+.card-head::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,color-mix(in srgb,var(--surface) 35%,transparent),var(--surface) 92%)}
+.sprite{border-radius:50%;background:radial-gradient(circle at 50% 60%,color-mix(in srgb,var(--crystal) 35%,var(--sunk)),var(--sunk) 70%);
+box-shadow:0 0 0 2px color-mix(in srgb,var(--crystal) 60%,transparent),0 0 18px -2px color-mix(in srgb,var(--crystal) 70%,transparent)}
+.card.main .sprite{box-shadow:0 0 0 2px #f2b84b,0 0 20px -2px rgba(242,184,75,.8)}
+.sprite.ph{color:var(--ink)}
+.card-title h3{text-shadow:0 1px 10px rgba(0,0,0,.35)}
+.role{border:1px solid var(--line);background:color-mix(in srgb,var(--surface) 70%,transparent)}
+.card.main .role{background:var(--grad-gold);color:#3a2600;border-color:transparent;box-shadow:0 0 12px rgba(245,185,58,.45)}
+.ghead{background:linear-gradient(90deg,color-mix(in srgb,var(--crystal) 14%,var(--sunk)),var(--sunk))}
+.ghead.done{background:linear-gradient(90deg,color-mix(in srgb,var(--good) 18%,var(--sunk)),var(--sunk))}
+.mini{background:color-mix(in srgb,var(--surface) 60%,transparent)}
+.boss[aria-pressed="true"]{background:linear-gradient(90deg,color-mix(in srgb,var(--good) 9%,transparent),transparent 70%)}
+.box{border-radius:6px}
+.boss[aria-pressed="true"] .box{background:var(--grad-good);border-color:transparent;box-shadow:0 0 10px -1px color-mix(in srgb,var(--good) 80%,transparent)}
+.bicon{border-radius:8px;box-shadow:0 0 0 1px var(--line)}
+.price{font-weight:600}
+.card-foot{background:linear-gradient(180deg,var(--surface),var(--sunk))}
+/* buttons & controls */
+.btn{background:color-mix(in srgb,var(--surface) 80%,transparent);box-shadow:var(--edge);transition:border-color .12s,box-shadow .12s,transform .12s}
+.btn:hover{border-color:color-mix(in srgb,var(--crystal) 60%,var(--line));box-shadow:var(--edge),0 0 16px -6px color-mix(in srgb,var(--crystal) 70%,transparent)}
+.btn.primary{background:var(--grad-accent);border-color:transparent;color:#fff;box-shadow:0 6px 20px -8px rgba(139,92,246,.8),inset 0 1px 0 rgba(255,255,255,.25)}
+.btn.primary:hover{filter:brightness(1.08)}
+/* Boss HP Table entry: a slim clickable banner between the summary and the runs. */
+.hp-strip{display:flex;align-items:center;gap:16px;width:100%;text-align:left;padding:12px 18px;border-radius:var(--r);border:1px solid color-mix(in srgb,#e0342f 35%,var(--line));
+background:linear-gradient(90deg,color-mix(in srgb,#e0342f 16%,var(--surface)),var(--surface) 55%,color-mix(in srgb,var(--crystal) 10%,var(--surface)));box-shadow:var(--edge),var(--lift);color:var(--ink);transition:border-color .15s,box-shadow .15s}
+.hp-strip:hover{border-color:color-mix(in srgb,#e0342f 70%,var(--line));box-shadow:var(--edge),0 10px 30px -14px rgba(224,52,47,.6)}
+.hp-strip-icons{display:flex;flex:none}
+.hp-strip-icons img{width:38px;height:38px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px var(--surface),0 0 0 3px color-mix(in srgb,#e0342f 55%,transparent);background:var(--sunk)}
+.hp-strip-icons img + img{margin-left:-10px}
+.hp-strip-text{display:grid;gap:1px;flex:1;min-width:0}
+.hp-strip-text b{font:800 1.02rem/1.2 var(--f-display)}
+.hp-strip-text span{font-size:.84rem;color:var(--muted)}
+.hp-strip-go{display:flex;align-items:center;gap:4px;flex:none;font-weight:700;font-size:.88rem;color:#fff;padding:7px 12px 7px 14px;border-radius:8px;background:var(--grad-hp);box-shadow:0 6px 16px -8px rgba(224,52,47,.9),inset 0 1px 0 rgba(255,255,255,.25)}
+@media (max-width:560px){.hp-strip-text span{display:none}}
+/* HEXA banner layout (the dialog's own styles are in hexa.css). */
+.strips{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
+.filter button[aria-pressed="true"]{background:var(--grad-gold);color:#3a2600;box-shadow:0 0 14px -4px rgba(245,185,58,.8)}
+label.f input,label.f select,.price-in,.bparty select{background:color-mix(in srgb,var(--bg) 70%,var(--surface))}
+label.f input:focus,label.f select:focus,.price-in:focus{border-color:var(--crystal);box-shadow:0 0 0 3px color-mix(in srgb,var(--crystal) 25%,transparent);outline:none}
+/* tables */
+th{color:color-mix(in srgb,var(--crystal) 45%,var(--muted))}
+tr.now{background:linear-gradient(90deg,color-mix(in srgb,#f5b93a 12%,transparent),transparent 70%)}
+.hbar{background:var(--grad-gold);box-shadow:0 0 10px -2px rgba(245,185,58,.7)}
+.preview{background:color-mix(in srgb,var(--bg) 70%,var(--surface))}
+/* dialogs */
+.modal{background:linear-gradient(180deg,color-mix(in srgb,var(--surface) 92%,var(--crystal) 8%),var(--surface) 220px);border-color:color-mix(in srgb,var(--crystal) 30%,var(--line));
+box-shadow:0 30px 80px -24px rgba(0,0,0,.75),0 0 0 1px rgba(255,255,255,.03) inset}
+.modal::backdrop{background:rgba(6,6,16,.6);backdrop-filter:blur(4px)}
+.modal-foot{background:linear-gradient(180deg,var(--surface),var(--sunk))}
+/* boss picker cards */
+.bcard{position:relative;isolation:isolate;overflow:hidden;background:var(--panel-bg);box-shadow:var(--edge)}
+.bcard::before{content:"";position:absolute;left:-20px;right:-20px;top:-30px;height:130px;z-index:-1;background:var(--art,none) center/cover;filter:blur(20px) saturate(1.5);opacity:.4;
+-webkit-mask-image:linear-gradient(180deg,#000 30%,transparent);mask-image:linear-gradient(180deg,#000 30%,transparent)}
+.bcard.on{border-color:transparent;background:var(--panel-bg);box-shadow:var(--glow-accent)}
+.bcard-icon .bicon{border-radius:50%;box-shadow:0 0 0 2px color-mix(in srgb,var(--crystal) 50%,transparent),0 6px 16px -6px rgba(0,0,0,.6)}
+.diff[aria-checked="true"]{background:var(--grad-accent);border-color:transparent;box-shadow:0 4px 14px -6px rgba(139,92,246,.9)}
+/* boss HP table */
+.hcard{position:relative;isolation:isolate;overflow:hidden;background:var(--panel-bg);box-shadow:var(--edge),var(--lift);padding:0 12px 14px;gap:12px}
+.hcard-top{margin:0 -12px;padding:14px 12px 10px;position:relative}
+.hcard-top::before{content:"";position:absolute;inset:-30px -20px 0;z-index:-1;background:var(--art,none) center 30%/cover;filter:blur(18px) saturate(1.6);opacity:.55;
+-webkit-mask-image:linear-gradient(180deg,#000 40%,transparent);mask-image:linear-gradient(180deg,#000 40%,transparent)}
+.hcard-top .bicon{border:0;box-shadow:0 0 0 2px rgba(255,255,255,.85),0 0 16px -2px color-mix(in srgb,var(--crystal) 80%,transparent)}
+.hcard h4{text-shadow:0 1px 8px rgba(0,0,0,.45)}
+.hdiffs{background:color-mix(in srgb,var(--sunk) 80%,transparent);backdrop-filter:blur(6px)}
+.hdiffs button[aria-pressed="true"]{background:var(--grad-accent);color:#fff;box-shadow:0 3px 12px -4px rgba(139,92,246,.9)}
+.hstat{background:color-mix(in srgb,var(--sunk) 70%,var(--surface));box-shadow:var(--edge)}
+.hbars span{background:var(--grad-hp);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 3px 10px -4px rgba(224,52,47,.8);text-shadow:0 1px 1px rgba(0,0,0,.35)}
+/* Cards in a row share the tallest one's height; the footer stays pinned to the bottom so the links line up. */
+.card{display:flex;flex-direction:column}
+.card-foot{margin-top:auto}
+/* Cleared panel: fills the spare height of a card whose finished bosses are hidden by the filter. */
+.card-fill{flex:1;display:grid;align-content:center;gap:14px;padding:18px 16px;background:radial-gradient(ellipse at 50% 40%,color-mix(in srgb,var(--good) 9%,transparent),transparent 70%)}
+.cleared{display:grid;gap:10px}
+.cleared-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font:600 .72rem/1 var(--f-mono);letter-spacing:.07em;text-transform:uppercase;color:var(--good)}
+.cleared-head .num{letter-spacing:0;text-transform:none;color:var(--muted)}
+.cleared-icons{display:flex;flex-wrap:wrap;gap:8px}
+.cleared-boss{position:relative;padding:0;border:1px solid color-mix(in srgb,var(--good) 40%,var(--line));border-radius:10px;background:var(--sunk);width:42px;height:42px;display:grid;place-items:center;transition:transform .12s,border-color .12s}
+.cleared-boss:hover{transform:translateY(-1px);border-color:var(--good)}
+.cleared-boss .bicon{width:34px;height:34px;opacity:.75}
+.cleared-tick{position:absolute;right:-4px;bottom:-4px;width:17px;height:17px;border-radius:50%;background:var(--good);color:#fff;font-size:.66rem;font-weight:800;display:grid;place-items:center;box-shadow:0 0 0 2px var(--surface)}
+/* Discord panel header: connection state sits before the Show/Hide label. */
+#discord>summary,#syncPanel>summary{gap:12px}
+#discord>summary .webhook-state,#syncPanel>summary .webhook-state{margin-left:auto}
+.sync-body{display:grid;gap:12px}
+.sync-choice{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.sync-choice .btn{display:grid;gap:4px;text-align:left;padding:12px 14px}
+.sync-choice .btn span{font-weight:400;font-size:.85rem;color:var(--muted)}
+/* The filter group is labeled for screen readers already; the icon is enough on screen. */
+.filter > span{display:none}
+/* An empty error banner shouldn't add a grid gap under the header. */
+#banner:empty{display:none}
+/* Light theme: clearer, less washed-out boss banners. */
+:root[data-theme="light"] .card-head::before{opacity:.75;filter:blur(18px) saturate(1.1)}
+:root[data-theme="light"] .card-head::after{background:linear-gradient(180deg,color-mix(in srgb,var(--surface) 20%,transparent),var(--surface) 88%)}
+@media (prefers-color-scheme: light){
+:root:not([data-theme="dark"]) .card-head::before{opacity:.75;filter:blur(18px) saturate(1.1)}
+:root:not([data-theme="dark"]) .card-head::after{background:linear-gradient(180deg,color-mix(in srgb,var(--surface) 20%,transparent),var(--surface) 88%)}
+}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){
+.hcard:hover,.bcard:hover{transform:translateY(-2px)}
+.hcard,.bcard{transition:transform .15s ease,box-shadow .15s ease}
+}
+</style>
+<link rel="stylesheet" href="hexa.css?v=1.8.9">
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+<div class="title">
+<span class="eyebrow">GMS Heroic · resets in UTC</span>
+<h1>Boss Tracker</h1>
+</div>
+<div class="top-right">
+<div class="top-meta">
+<div class="seg theme-seg" role="group" aria-label="Color theme">
+<button type="button" data-theme-set="system" aria-pressed="true">System</button>
+<button type="button" data-theme-set="light" aria-pressed="false">Light</button>
+<button type="button" data-theme-set="dark" aria-pressed="false">Dark</button>
+</div>
+<span class="app-version num" id="appVersion"></span>
+</div>
+<div class="clocks" id="clocks"></div>
+</div>
+</header>
+<div class="update-bar" id="updateBar" role="status" hidden>
+<span>Boss Tracker <b class="num" id="updateVersion"></b> is ready to install.</span>
+<button class="btn primary" type="button" id="installUpdate">Restart to update</button>
+</div>
+<div id="banner"></div>
+<section class="summary" id="summary" aria-label="This week"></section>
+<div class="strips">
+<button class="hp-strip" id="hpBtn" type="button">
+<span class="hp-strip-icons" aria-hidden="true"><img src="bosses/jupiter.webp" alt=""><img src="bosses/kaling.webp" alt=""><img src="bosses/kalos-the-guardian.webp" alt=""><img src="bosses/black-mage.webp" alt=""></span>
+<span class="hp-strip-text"><b>Boss HP Table</b><span>HP per phase for every boss</span></span>
+<span class="hp-strip-go" aria-hidden="true">View <svg viewBox="0 0 24 24" width="16" height="16"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+</button>
+<button class="hp-strip hexa-strip" id="hexaBtn" type="button">
+<svg class="hexa-mark" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="hexaMarkG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c9a6ff"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient></defs><path d="M20 3.5l13.6 7.85a3 3 0 0 1 1.5 2.6v12.1a3 3 0 0 1-1.5 2.6L20 36.5 6.4 28.65a3 3 0 0 1-1.5-2.6v-12.1a3 3 0 0 1 1.5-2.6z" fill="none" stroke="url(#hexaMarkG)" stroke-width="3" stroke-linejoin="round"/><path d="M12.5 16.5l6 11 9.5-15.5" fill="none" stroke="url(#hexaMarkG)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M16.2 16.2l3.6 6.6" stroke="url(#hexaMarkG)" stroke-width="2" stroke-linecap="round" opacity=".7"/></svg>
+<span class="hp-strip-text"><b>HEXA Matrix</b><span>HEXA nodes &amp; stats, Erda Link for SHINE classes</span></span>
+<span class="hp-strip-go" aria-hidden="true">Open <svg viewBox="0 0 24 24" width="16" height="16"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+</button>
+</div>
+<section style="display:grid;gap:14px">
+<div class="panel-head">
+<h2>This week's runs</h2>
+<div class="runs-tools">
+<div class="filter" role="group" aria-label="Filter characters">
+<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M3 5h18l-7 8v5l-4 2v-7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+<span>Filter characters:</span>
+<button type="button" data-filter="all">All</button>
+<button type="button" data-filter="done">Finished</button>
+<button type="button" data-filter="open">Unfinished</button>
+</div>
+<button class="btn" id="addChar" type="button">Add character</button>
+</div>
+</div>
+<div class="chars" id="chars"></div>
+</section>
+<section class="panel">
+<div class="panel-head"><h2>Weekly income</h2><span class="muted" style="font-size:.85rem">Resets every Thursday at 00:00 UTC</span></div>
+<div class="tablewrap" id="history"></div>
+</section>
+<details class="panel settings" id="discord">
+<summary><h2>Discord summary</h2><span class="webhook-state" id="webhookState"></span></summary>
+<div class="discord-row">
+<label class="f" style="min-width:180px">Week<select id="summaryWeek"><option value="0">This week (so far)</option><option value="1">Last week</option></select></label>
+<button class="btn primary" type="button" id="postSummary">Post to Discord</button>
+<label class="switch"><input type="checkbox" id="autoPost"> Post last week's summary automatically after the Thursday reset</label>
+</div>
+<div id="discordMsg"></div>
+<pre class="preview" id="summaryPreview" aria-label="Message preview"></pre>
+<details>
+<summary class="link" style="cursor:pointer">Use a different webhook</summary>
+<form id="webhookForm" class="discord-row" style="margin-top:10px">
+<label class="f" style="flex:1;min-width:240px">Webhook URL<input id="webhookUrl" type="password" autocomplete="off" placeholder="https://discord.com/api/webhooks/…"></label>
+<button class="btn" type="submit">Save webhook</button>
+<button class="btn" type="button" id="clearWebhook">Use the default</button>
+</form>
+<p class="note" id="webhookNote">The default is the webhook saved in <span class="num">.secrets\discord-webhook</span> in your user folder. A webhook you enter here is stored only on this PC.</p>
+</details>
+</details>
+<details class="panel settings" id="syncPanel">
+<summary><h2>Save &amp; sync</h2><span class="webhook-state" id="syncState"></span></summary>
+<div class="sync-body" id="syncBody"></div>
+<div class="sync-body" id="backupBody"></div>
+<div id="syncMsg"></div>
+</details>
+<details class="panel settings" id="settings">
+<summary><h2>Crystal prices &amp; custom bosses</h2></summary>
+<p class="note">Default prices are Heroic crystal values from maplehub.app (October 2026), updated with the v.272 patch notes (November 2026). If a price looks wrong after a patch, type the new value (for example <span class="num">370.5m</span> or <span class="num">1.2b</span>). Clear a box to go back to the default.</p>
+<div id="customForm"></div>
+<div class="tablewrap" id="prices"></div>
+</details>
+</div>
+<dialog id="editorDialog" class="modal" aria-labelledby="editorTitle"></dialog>
+<dialog id="hpDialog" class="modal" aria-labelledby="hpTitle"></dialog>
+<dialog id="hexaDialog" class="modal" aria-labelledby="hexaTitle"></dialog>
+<script src="app.js?v=1.8.9"></script>
+</body>
+</html>
