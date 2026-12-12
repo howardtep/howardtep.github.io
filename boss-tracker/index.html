@@ -395,6 +395,11 @@ box-shadow:0 30px 80px -24px rgba(0,0,0,.75),0 0 0 1px rgba(255,255,255,.03) ins
 #discord>summary,#syncPanel>summary{gap:12px}
 #discord>summary .webhook-state,#syncPanel>summary .webhook-state{margin-left:auto}
 .sync-body{display:grid;gap:12px}
+/* A <details> doesn't apply the panel's grid gap to its content, so space the sections here:
+sync on top, then backups as their own section under a divider. */
+.sync-body p{margin:0}
+#backupBody{margin-top:20px;padding-top:20px;border-top:1px solid var(--line)}
+#syncMsg:not(:empty){margin-top:14px}
 .sync-choice{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
 .sync-choice .btn{display:grid;gap:4px;text-align:left;padding:12px 14px}
 .sync-choice .btn span{font-weight:400;font-size:.85rem;color:var(--muted)}
@@ -414,7 +419,7 @@ box-shadow:0 30px 80px -24px rgba(0,0,0,.75),0 0 0 1px rgba(255,255,255,.03) ins
 .hcard,.bcard{transition:transform .15s ease,box-shadow .15s ease}
 }
 </style>
-<link rel="stylesheet" href="hexa.css?v=1.9.0">
+<link rel="stylesheet" href="hexa.css?v=1.9.1">
 </head>
 <body>
 <div class="wrap">
@@ -508,6 +513,6 @@ box-shadow:0 30px 80px -24px rgba(0,0,0,.75),0 0 0 1px rgba(255,255,255,.03) ins
 <dialog id="editorDialog" class="modal" aria-labelledby="editorTitle"></dialog>
 <dialog id="hpDialog" class="modal" aria-labelledby="hpTitle"></dialog>
 <dialog id="hexaDialog" class="modal" aria-labelledby="hexaTitle"></dialog>
-<script src="app.js?v=1.9.0"></script>
+<script src="app.js?v=1.9.1"></script>
 </body>
 </html>
