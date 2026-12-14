@@ -27,9 +27,9 @@
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--f-body)}
-.wrap{max-width:1180px;margin:0 auto;padding:28px 16px 64px;display:grid;gap:28px}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 16px 64px;display:grid;gap:28px;container:page/inline-size}
 h1,h2,h3{font-family:var(--f-display);margin:0;text-wrap:balance;letter-spacing:-.01em}
-h1{font-size:clamp(1.7rem,4vw,2.4rem);font-weight:800}
+h1{font-size:clamp(1.7rem,4cqi,2.4rem);font-weight:800}
 h2{font-size:1.25rem;font-weight:800}
 .eyebrow{font:600 .72rem/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .num{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
@@ -39,6 +39,19 @@ button{cursor:pointer}
 :focus-visible{outline:2px solid var(--crystal);outline-offset:2px}
 header.top{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:flex-end;justify-content:space-between}
 header.top .title{display:grid;gap:6px}
+/* Tools sidebar: Boss HP Table, HEXA Matrix and the channel picker. Slides in from the right and pushes the
+page over (body padding) instead of covering it; on narrow windows it overlays instead. */
+:root{--drawer-w:360px}
+body{transition:padding-right .2s ease}
+body.tools-open{padding-right:var(--drawer-w)}
+.drawer{position:fixed;inset:0 0 0 auto;z-index:30;width:var(--drawer-w);display:flex;flex-direction:column;border-left:1px solid var(--line);background:var(--surface);color:var(--ink);box-shadow:-20px 0 60px -30px rgba(0,0,0,.6);transform:translateX(100%);visibility:hidden;transition:transform .2s ease,visibility 0s linear .2s}
+body.tools-open .drawer{transform:none;visibility:visible;transition:transform .2s ease}
+@media (max-width:900px){body.tools-open{padding-right:0}.drawer{width:min(var(--drawer-w),88vw)}}
+@media (prefers-reduced-motion:reduce){body,.drawer,body.tools-open .drawer{transition:none}}
+.tools-btn[aria-expanded="true"]{border-color:var(--crystal);color:var(--crystal)}
+.drawer .hp-strip-icons img:nth-child(n+3){display:none}
+.tools-list{display:grid;gap:12px;padding:18px 20px;overflow-y:auto}
+.tools-list .hp-strip{padding:12px 14px;gap:12px}
 header.top .top-right{display:grid;gap:10px;justify-items:end;margin-left:auto}
 .top-meta{display:flex;align-items:center;gap:12px}
 .theme-seg button{padding:4px 10px;font-size:.76rem}
@@ -68,6 +81,46 @@ header.top .top-right{display:grid;gap:10px;justify-items:end;margin-left:auto}
 .chars.one-col .card.drop-before{box-shadow:0 -4px 0 var(--crystal)}
 .chars.one-col .card.drop-after{box-shadow:0 4px 0 var(--crystal)}
 .runs-tools{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center}
+/* Channel picker (Tools sidebar): Roll picks a random channel; the range is edited in place by clicking it. */
+.hp-strip.chan-strip{border-color:color-mix(in srgb,var(--good) 35%,var(--line));background:linear-gradient(90deg,color-mix(in srgb,var(--good) 14%,var(--surface)),var(--surface) 55%,color-mix(in srgb,var(--good) 6%,var(--surface)))}
+.hp-strip.chan-strip:hover{border-color:color-mix(in srgb,var(--good) 70%,var(--line));box-shadow:var(--edge),0 10px 30px -14px color-mix(in srgb,var(--good) 70%,transparent)}
+.chan-mark{width:38px;height:38px;flex:none;color:var(--good);filter:drop-shadow(0 0 6px color-mix(in srgb,var(--good) 55%,transparent))}
+.chan-num{flex:none;min-width:2.2ch;text-align:center;font:800 1.5rem var(--f-mono);font-variant-numeric:tabular-nums;color:var(--ink)}
+.chan-num.idle{color:var(--muted)}
+.hp-strip.chan-strip .hp-strip-go{background:linear-gradient(135deg,#2fae6e,#23804f);box-shadow:0 6px 16px -8px rgba(35,128,79,.9),inset 0 1px 0 rgba(255,255,255,.25)}
+.hp-strip.chan-strip:hover{box-shadow:var(--edge),var(--lift)}
+.chan-go{border:0;font-family:inherit;cursor:pointer}
+.chan-go:hover{filter:brightness(1.1)}
+.chan-edit{background:none;border:0;padding:0;font:inherit;color:var(--ink);font-weight:600;text-decoration:underline dotted;text-underline-offset:3px;cursor:pointer}
+.chan-edit:hover{color:var(--good)}
+.chan-range{display:inline-flex;align-items:center;gap:4px;vertical-align:middle}
+.chan-range[hidden]{display:none}
+.chan-range input{width:2.4ch;box-sizing:content-box;padding:2px 5px;text-align:center;background:var(--bg);border:1px solid var(--line);border-radius:6px;color:var(--ink);font:inherit;font-variant-numeric:tabular-nums}
+.chan-range input:focus{border-color:var(--good);box-shadow:0 0 0 2px color-mix(in srgb,var(--good) 30%,transparent);outline:none}
+/* Loot timer (Tools sidebar): repeats every N seconds and plays a chime. Amber, like mesos. */
+.hp-strip.loot-strip{border-color:color-mix(in srgb,var(--meso) 35%,var(--line));background:linear-gradient(90deg,color-mix(in srgb,var(--meso) 13%,var(--surface)),var(--surface) 55%,color-mix(in srgb,var(--meso) 5%,var(--surface)))}
+.hp-strip.loot-strip:hover{box-shadow:var(--edge),var(--lift)}
+.hp-strip.loot-strip.running{border-color:color-mix(in srgb,var(--meso) 70%,var(--line))}
+.loot-mark{width:38px;height:38px;flex:none;color:var(--meso);filter:drop-shadow(0 0 6px color-mix(in srgb,var(--meso) 55%,transparent))}
+.loot-num{flex:none;min-width:4.2ch;text-align:center;font:800 1.35rem var(--f-mono);font-variant-numeric:tabular-nums;color:var(--ink)}
+.loot-num.idle{color:var(--muted)}
+.loot-strip .chan-go{background:linear-gradient(135deg,#e6b64c,#b8860b);box-shadow:0 6px 16px -8px rgba(184,134,11,.9),inset 0 1px 0 rgba(255,255,255,.25)}
+.loot-strip.running .chan-go{background:var(--sunk);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.loot-strip .chan-edit:hover{color:var(--meso)}
+.loot-strip .chan-range input:focus{border-color:var(--meso);box-shadow:0 0 0 2px color-mix(in srgb,var(--meso) 30%,transparent)}
+.loot-strip{flex-wrap:wrap}
+.loot-opts{flex-basis:100%;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-left:50px;font-size:.8rem;color:var(--muted)}
+.loot-opts select{background:var(--bg);border:1px solid var(--line);border-radius:6px;color:var(--ink);font:inherit;padding:3px 6px}
+.loot-opts select:focus,.loot-opts input:focus-visible{outline:2px solid color-mix(in srgb,var(--meso) 60%,transparent);outline-offset:1px}
+.loot-vol{display:inline-flex;align-items:center;gap:6px}
+.loot-vol input{width:84px;accent-color:var(--meso)}
+.loot-file{flex-basis:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.loot-file[hidden]{display:none}
+.loot-err{color:var(--warn)}
+.loot-test{background:none;border:0;padding:0;font:inherit;color:var(--muted);text-decoration:underline dotted;text-underline-offset:3px;cursor:pointer}
+.loot-test:hover{color:var(--ink)}
+.tools-btn .tools-time{font:700 .8rem var(--f-mono);font-variant-numeric:tabular-nums;color:var(--meso)}
+.tools-btn .tools-time[hidden]{display:none}
 .filter{display:flex;flex-wrap:wrap;align-items:center;gap:6px;color:var(--muted);font-size:.88rem}
 .filter span{margin-right:4px}
 .filter button{background:none;border:0;border-radius:8px;padding:6px 12px;font-weight:600;font-size:.88rem;color:var(--ink)}
@@ -153,6 +206,10 @@ label.f input,label.f select{background:var(--bg);border:1px solid var(--line);b
 /* Character editor: a modal with a pinned header, scrolling body and pinned footer. */
 .modal{padding:0;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);width:min(1100px, calc(100vw - 32px));max-height:calc(100vh - 48px);box-shadow:0 24px 60px -20px rgba(0,0,0,.6)}
 .modal::backdrop{background:rgba(8,9,15,.62)}
+/* While any dialog is open the page behind it stays put. Only the dialog body contains overscroll: putting it on
+every element (dialog *) stopped the wheel from scrolling the HP Table and HEXA dialogs over their cards. */
+html:has(dialog[open]){overflow:hidden}
+.modal-body{overscroll-behavior:contain}
 .modal[open]{display:flex}
 .modal-form{display:flex;flex-direction:column;min-height:0;width:100%}
 .modal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line)}
@@ -234,6 +291,42 @@ td.r,th.r{text-align:right}
 tr.now td{font-weight:600}
 .hbar{height:8px;border-radius:4px;background:var(--meso);min-width:2px}
 td.barcell{width:40%;min-width:120px}
+/* All-time income tiles, meso goal, pitched drop log. */
+.alltime{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.alltime > div{background:var(--sunk);border-radius:10px;padding:10px 12px;display:grid;gap:3px;min-width:0}
+.alltime b{font:700 1.15rem var(--f-mono);font-variant-numeric:tabular-nums}
+.alltime span{font-size:.78rem;color:var(--muted)}
+.goal{display:grid;gap:10px}
+.goal-title{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.goal-title h3{margin:0;font-size:1.05rem}
+.goal-bar{height:12px;border-radius:999px;background:var(--sunk);overflow:hidden}
+.goal-bar i{display:block;height:100%;border-radius:inherit;background:var(--meso);min-width:2px}
+.goal-bar.reached i{background:var(--crystal)}
+.goal-row{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px 14px;font-size:.85rem;color:var(--muted)}
+.goal-row .num{color:var(--ink)}
+.goal-form{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.goal-actions{display:flex;gap:14px;align-items:center}
+.drop-tally{display:flex;flex-wrap:wrap;gap:8px}
+#dropsBody{display:grid;gap:12px;min-width:0}
+.drop-filter{display:flex;flex-wrap:wrap;gap:10px}
+.drop-filter label.f{flex:1;min-width:150px}
+.drop-tally span{display:inline-flex;align-items:center;gap:6px;background:var(--sunk);border-radius:999px;padding:3px 10px 3px 4px;font-size:.8rem}
+.ditem{display:inline-flex;align-items:center;gap:8px}
+.pimg{width:28px;height:28px;object-fit:contain;flex:none}
+.pimg.ph{display:grid;place-items:center;border-radius:6px;background:var(--sunk);color:var(--muted);font:700 .8rem var(--f-display)}
+.drop-tally .pimg{width:22px;height:22px}
+td.note-cell{white-space:normal;color:var(--muted);font-size:.84rem;min-width:140px}
+.x-link{background:none;border:0;color:var(--muted);font-size:.8rem;padding:2px 4px;border-radius:5px}
+.x-link:hover{color:var(--warn)}
+.x-link.armed{color:var(--surface);background:var(--warn)}
+#dropDialog{width:min(680px, calc(100vw - 32px))}
+.pitch-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}
+.pitch{display:grid;justify-items:center;align-content:start;gap:6px;padding:10px 6px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font-size:.78rem;line-height:1.25;text-align:center}
+.pitch img,.pitch .pimg{width:36px;height:36px}
+.pitch:hover{border-color:var(--muted)}
+.pitch[aria-pressed="true"]{border-color:var(--crystal);background:color-mix(in srgb, var(--crystal) 9%, var(--bg));box-shadow:inset 0 0 0 1px var(--crystal)}
+.drop-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.foot-links{display:flex;gap:16px;margin-left:auto}
 .price-in{width:120px;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:5px 8px;font:.85rem var(--f-mono);text-align:right}
 details.settings>summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center}
 details.settings>summary::-webkit-details-marker{display:none}
@@ -297,11 +390,11 @@ background:var(--grad-accent);box-shadow:0 0 18px rgba(139,92,246,.7),inset 0 0 
 .stat:nth-child(2)::before{background:var(--grad-accent);box-shadow:0 0 12px rgba(139,92,246,.6)}
 .stat:nth-child(3)::before{background:var(--grad-hp);box-shadow:0 0 12px rgba(224,52,47,.55)}
 .stat:nth-child(4)::before{background:linear-gradient(90deg,#2fa4ff,#7cd4ff);box-shadow:0 0 12px rgba(47,164,255,.55)}
-.stat .v{font-size:clamp(1.35rem,2.1vw,1.65rem);white-space:nowrap}
+.stat .v{font-size:clamp(1.25rem,2.2cqi,1.65rem);white-space:nowrap}
 /* Summary strip: four across on wide windows, 2x2 when the cells would get too narrow for the numbers, one column on very small windows. */
 .summary{grid-template-columns:repeat(4,minmax(0,1fr))}
-@media (max-width:1080px){.summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:520px){.summary{grid-template-columns:minmax(0,1fr)}}
+@container page (max-width:1040px){.summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container page (max-width:490px){.summary{grid-template-columns:minmax(0,1fr)}}
 .earn-bar,.cap-bar{background:color-mix(in srgb,var(--sunk) 85%,#000 5%);box-shadow:inset 0 1px 2px rgba(0,0,0,.25)}
 .earn-bar i{background:var(--grad-gold);box-shadow:0 0 10px rgba(245,185,58,.55);border-radius:inherit}
 .cap-bar i{background:var(--grad-accent);box-shadow:0 0 10px rgba(139,92,246,.55);border-radius:inherit}
@@ -344,9 +437,7 @@ background:linear-gradient(90deg,color-mix(in srgb,#e0342f 16%,var(--surface)),v
 .hp-strip-text b{font:800 1.02rem/1.2 var(--f-display)}
 .hp-strip-text span{font-size:.84rem;color:var(--muted)}
 .hp-strip-go{display:flex;align-items:center;gap:4px;flex:none;font-weight:700;font-size:.88rem;color:#fff;padding:7px 12px 7px 14px;border-radius:8px;background:var(--grad-hp);box-shadow:0 6px 16px -8px rgba(224,52,47,.9),inset 0 1px 0 rgba(255,255,255,.25)}
-@media (max-width:560px){.hp-strip-text span{display:none}}
 /* HEXA banner layout (the dialog's own styles are in hexa.css). */
-.strips{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
 .filter button[aria-pressed="true"]{background:var(--grad-gold);color:#3a2600;box-shadow:0 0 14px -4px rgba(245,185,58,.8)}
 label.f input,label.f select,.price-in,.bparty select{background:color-mix(in srgb,var(--bg) 70%,var(--surface))}
 label.f input:focus,label.f select:focus,.price-in:focus{border-color:var(--crystal);box-shadow:0 0 0 3px color-mix(in srgb,var(--crystal) 25%,transparent);outline:none}
@@ -391,15 +482,11 @@ box-shadow:0 30px 80px -24px rgba(0,0,0,.75),0 0 0 1px rgba(255,255,255,.03) ins
 .cleared-boss:hover{transform:translateY(-1px);border-color:var(--good)}
 .cleared-boss .bicon{width:34px;height:34px;opacity:.75}
 .cleared-tick{position:absolute;right:-4px;bottom:-4px;width:17px;height:17px;border-radius:50%;background:var(--good);color:#fff;font-size:.66rem;font-weight:800;display:grid;place-items:center;box-shadow:0 0 0 2px var(--surface)}
-/* Discord panel header: connection state sits before the Show/Hide label. */
-#discord>summary,#syncPanel>summary{gap:12px}
-#discord>summary .webhook-state,#syncPanel>summary .webhook-state{margin-left:auto}
 .sync-body{display:grid;gap:12px}
-/* A <details> doesn't apply the panel's grid gap to its content, so space the sections here:
-sync on top, then backups as their own section under a divider. */
+/* Sync on top, then backups as their own section under a divider. */
 .sync-body p{margin:0}
-#backupBody{margin-top:20px;padding-top:20px;border-top:1px solid var(--line)}
-#syncMsg:not(:empty){margin-top:14px}
+#backupBody{padding-top:16px;border-top:1px solid var(--line)}
+#syncMsg:empty,#discordMsg:empty{display:none}
 .sync-choice{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
 .sync-choice .btn{display:grid;gap:4px;text-align:left;padding:12px 14px}
 .sync-choice .btn span{font-weight:400;font-size:.85rem;color:var(--muted)}
@@ -418,8 +505,51 @@ sync on top, then backups as their own section under a divider. */
 .hcard:hover,.bcard:hover{transform:translateY(-2px)}
 .hcard,.bcard{transition:transform .15s ease,box-shadow .15s ease}
 }
+/* ---------- views: tracker / settings ---------- */
+.view{display:grid;gap:28px;min-width:0}
+.view[hidden]{display:none}
+.top-meta{flex-wrap:wrap;justify-content:flex-end}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:4px 11px;font-size:.78rem;font-weight:600;color:var(--muted);display:inline-flex;align-items:center;gap:6px}
+.chip::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--muted)}
+.chip.ok::before{background:var(--good)}
+.chip.missing::before{background:var(--warn)}
+.chip:hover{border-color:var(--crystal);color:var(--ink)}
+.chip[hidden]{display:none}
+.btn.gear{display:inline-flex;align-items:center;gap:7px;padding:6px 12px}
+@container page (max-width:530px){.btn.gear span:not(.tools-time){display:none}}
+.goal-strip{padding:14px 18px}
+.goal-empty{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:.9rem;color:var(--muted)}
+.income-row{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:18px;align-items:start}
+@container page (max-width:930px){.income-row{grid-template-columns:minmax(0,1fr)}}
+.settings-modal{width:min(940px, calc(100vw - 32px));height:min(720px, calc(100vh - 48px))}
+.settings-split{display:grid;grid-template-columns:200px minmax(0,1fr);min-height:0;flex:1}
+.settings-tabs{display:flex;flex-direction:column;gap:2px;padding:14px 10px;border-right:1px solid var(--line)}
+.settings-tabs button{background:none;border:0;border-radius:8px;padding:9px 12px;text-align:left;font-weight:600;color:var(--muted)}
+.settings-tabs button:hover{color:var(--ink);background:var(--sunk)}
+.settings-tabs button[aria-selected="true"]{color:var(--crystal);background:var(--crystal-soft)}
+.settings-pane{align-content:start}
+.set-sec{display:grid;gap:16px;min-width:0}
+.set-sec[hidden]{display:none}
+@media (max-width:700px){.settings-split{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}.settings-tabs{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:8px 10px}.settings-tabs button{white-space:nowrap}}
+.setting-row{display:flex;justify-content:space-between;align-items:center;gap:12px 24px;flex-wrap:wrap}
+.setting-row > div:first-child{display:grid;gap:2px;flex:1;min-width:220px}
+.setting-row .note{margin:0}
+.setting-row + .setting-row{padding-top:16px;border-top:1px solid var(--line)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.toggle{position:relative;display:inline-block;width:44px;height:24px;flex:none;cursor:pointer}
+.toggle input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.toggle input + span{position:absolute;inset:0;border-radius:999px;background:var(--sunk);border:1px solid var(--line);transition:background .15s}
+.toggle input + span::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:var(--muted);transition:transform .15s,background .15s}
+.toggle input:checked + span{background:var(--crystal-soft);border-color:var(--crystal)}
+.toggle input:checked + span::after{transform:translateX(20px);background:var(--crystal)}
+.toggle input:focus-visible + span{outline:2px solid var(--crystal);outline-offset:2px}
+.ticker{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;background:var(--sunk);border-radius:10px;padding:12px 14px}
+.ticker[hidden]{display:none}
+.ticker .count{font:700 1.3rem var(--f-mono);font-variant-numeric:tabular-nums}
+.ticker .when{font-size:.85rem;color:var(--muted)}
+.ticker.warn .count{font-size:1rem;color:var(--warn)}
 </style>
-<link rel="stylesheet" href="hexa.css?v=1.9.1">
+<link rel="stylesheet" href="hexa.css?v=1.9.2">
 </head>
 <body>
 <div class="wrap">
@@ -430,23 +560,21 @@ sync on top, then backups as their own section under a divider. */
 </div>
 <div class="top-right">
 <div class="top-meta">
-<div class="seg theme-seg" role="group" aria-label="Color theme">
-<button type="button" data-theme-set="system" aria-pressed="true">System</button>
-<button type="button" data-theme-set="light" aria-pressed="false">Light</button>
-<button type="button" data-theme-set="dark" aria-pressed="false">Dark</button>
-</div>
+<button class="chip" type="button" id="postChip" hidden></button>
+<button class="chip" type="button" id="syncChip"></button>
 <span class="app-version num" id="appVersion"></span>
+<button class="btn gear tools-btn" type="button" id="openTools" aria-controls="toolsDrawer" aria-expanded="false" title="Boss HP Table, HEXA Matrix, channel picker"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.7"/></svg><span>Tools</span><span class="tools-time" id="toolsTime" hidden></span></button>
+<button class="btn gear" type="button" id="openSettings" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l2-1.6-2-3.4-2.4 1a7.5 7.5 0 0 0-2.6-1.5L14 2.5h-4l-.4 2.5A7.5 7.5 0 0 0 7 6.5l-2.4-1-2 3.4 2 1.6a7.6 7.6 0 0 0 0 3l-2 1.6 2 3.4 2.4-1a7.5 7.5 0 0 0 2.6 1.5l.4 2.5h4l.4-2.5a7.5 7.5 0 0 0 2.6-1.5l2.4 1 2-3.4z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span>Settings</span></button>
 </div>
 <div class="clocks" id="clocks"></div>
 </div>
 </header>
-<div class="update-bar" id="updateBar" role="status" hidden>
-<span>Boss Tracker <b class="num" id="updateVersion"></b> is ready to install.</span>
-<button class="btn primary" type="button" id="installUpdate">Restart to update</button>
-</div>
-<div id="banner"></div>
-<section class="summary" id="summary" aria-label="This week"></section>
-<div class="strips">
+<aside class="drawer" id="toolsDrawer" aria-labelledby="toolsTitle" inert>
+<header class="modal-head">
+<h2 id="toolsTitle" style="margin:0">Tools</h2>
+<button class="icon-btn" type="button" data-tools-close aria-label="Close"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+</header>
+<div class="tools-list">
 <button class="hp-strip" id="hpBtn" type="button">
 <span class="hp-strip-icons" aria-hidden="true"><img src="bosses/jupiter.webp" alt=""><img src="bosses/kaling.webp" alt=""><img src="bosses/kalos-the-guardian.webp" alt=""><img src="bosses/black-mage.webp" alt=""></span>
 <span class="hp-strip-text"><b>Boss HP Table</b><span>HP per phase for every boss</span></span>
@@ -457,7 +585,35 @@ sync on top, then backups as their own section under a divider. */
 <span class="hp-strip-text"><b>HEXA Matrix</b><span>HEXA nodes &amp; stats, Erda Link for SHINE classes</span></span>
 <span class="hp-strip-go" aria-hidden="true">Open <svg viewBox="0 0 24 24" width="16" height="16"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
 </button>
+<div class="hp-strip chan-strip">
+<svg class="chan-mark" viewBox="0 0 40 40" aria-hidden="true"><rect x="5" y="5" width="30" height="30" rx="7" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="13.5" cy="13.5" r="2.6" fill="currentColor"/><circle cx="20" cy="20" r="2.6" fill="currentColor"/><circle cx="26.5" cy="26.5" r="2.6" fill="currentColor"/></svg>
+<span class="hp-strip-text"><b>Channel picker</b><span>Random channel from <button class="chan-edit" type="button" id="chanEdit" title="Change the channel range (some worlds have 40 channels, others 60)" aria-label="Channel range, click to change"></button><span class="chan-range" id="chanRangeBox" role="group" aria-label="Channel range" hidden><input id="chanMin" inputmode="numeric" maxlength="2" aria-label="Lowest channel">–<input id="chanMax" inputmode="numeric" maxlength="2" aria-label="Highest channel"></span></span></span>
+<span class="chan-num idle" id="chanOut" aria-live="polite">–</span>
+<button class="hp-strip-go chan-go" type="button" id="chanRoll">Roll</button>
 </div>
+<div class="hp-strip loot-strip" id="lootStrip">
+<svg class="loot-mark" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="22" r="13" fill="none" stroke="currentColor" stroke-width="3"/><path d="M20 22v-7M20 22l5 3" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M16 5h8M20 5v4" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+<span class="hp-strip-text"><b>Loot timer</b><span>Chimes every <button class="chan-edit" type="button" id="lootEdit" title="Change the interval" aria-label="Interval, click to change"></button><span class="chan-range" id="lootBox" role="group" aria-label="Interval" hidden><input id="lootMin" inputmode="numeric" maxlength="2" aria-label="Minutes">:<input id="lootSec" inputmode="numeric" maxlength="2" aria-label="Seconds"></span></span></span>
+<span class="loot-num idle" id="lootOut" aria-live="off">–</span>
+<button class="hp-strip-go chan-go" type="button" id="lootGo">Start</button>
+<div class="loot-opts">
+<select id="lootSound" aria-label="Timer sound"><option value="bell">Bell</option><option value="chime">Chime</option><option value="ping">Ping</option><option value="coin">Coin</option><option value="custom">Your own sound…</option></select>
+<label class="loot-vol"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><input type="range" id="lootVol" min="0" max="100" step="5" aria-label="Timer volume"></label>
+<button class="loot-test" type="button" id="lootTest">test</button>
+<input type="file" id="lootFile" accept="audio/*" hidden>
+<span class="loot-file" id="lootFileRow" hidden></span>
+</div>
+</div>
+</div>
+</aside>
+<div class="update-bar" id="updateBar" role="status" hidden>
+<span>Boss Tracker <b class="num" id="updateVersion"></b> is ready to install.</span>
+<button class="btn primary" type="button" id="installUpdate">Restart to update</button>
+</div>
+<div id="banner"></div>
+<div class="view" id="mainView">
+<section class="summary" id="summary" aria-label="This week"></section>
+<section class="panel goal-strip" id="goalPanel" aria-label="Meso goal"><div id="goalBody"></div></section>
 <section style="display:grid;gap:14px">
 <div class="panel-head">
 <h2>This week's runs</h2>
@@ -474,16 +630,63 @@ sync on top, then backups as their own section under a divider. */
 </div>
 <div class="chars" id="chars"></div>
 </section>
+<div class="income-row">
 <section class="panel">
 <div class="panel-head"><h2>Weekly income</h2><span class="muted" style="font-size:.85rem">Resets every Thursday at 00:00 UTC</span></div>
+<div class="alltime" id="allTime"></div>
 <div class="tablewrap" id="history"></div>
 </section>
-<details class="panel settings" id="discord">
-<summary><h2>Discord summary</h2><span class="webhook-state" id="webhookState"></span></summary>
+<section class="panel" id="dropsPanel">
+<div class="panel-head"><h2>Boss drops</h2><button class="btn" id="addDrop" type="button">Log a drop</button></div>
+<div id="dropsBody"></div>
+</section>
+</div>
+</div>
+<dialog id="settingsDialog" class="modal settings-modal" aria-labelledby="settingsTitle">
+<div class="modal-form">
+<header class="modal-head">
+<h2 id="settingsTitle" style="margin:0">Settings</h2>
+<button class="icon-btn" type="button" id="closeSettings" aria-label="Close"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+</header>
+<div class="settings-split">
+<nav class="settings-tabs" role="tablist" aria-label="Settings sections">
+<button type="button" role="tab" data-tab="generalPanel">General</button>
+<button type="button" role="tab" data-tab="syncPanel">Save &amp; sync</button>
+<button type="button" role="tab" data-tab="discord">Discord summary</button>
+<button type="button" role="tab" data-tab="settings">Crystal prices</button>
+</nav>
+<div class="modal-body settings-pane">
+<section class="set-sec" role="tabpanel" id="generalPanel" hidden>
+<div class="panel-head"><h2>General</h2></div>
+<div class="setting-row">
+<div><b>Theme</b><p class="note">Follow Windows, or always use light or dark.</p></div>
+<div class="seg theme-seg" role="group" aria-label="Color theme">
+<button type="button" data-theme-set="system" aria-pressed="true">System</button>
+<button type="button" data-theme-set="light" aria-pressed="false">Light</button>
+<button type="button" data-theme-set="dark" aria-pressed="false">Dark</button>
+</div>
+</div>
+<div class="setting-row" id="trayRow">
+<div><b>Close to system tray</b><p class="note">The close button hides Boss Tracker to the tray instead of quitting, so it keeps running (and can auto-post to Discord at reset). Right-click the tray icon to quit.</p></div>
+<label class="toggle"><input type="checkbox" id="closeToTray"><span aria-hidden="true"></span><span class="sr">Close to system tray</span></label>
+</div>
+</section>
+<section class="set-sec" role="tabpanel" id="syncPanel" hidden>
+<div class="panel-head"><h2>Save &amp; sync</h2><span class="webhook-state" id="syncState"></span></div>
+<div class="sync-body" id="syncBody"></div>
+<div class="sync-body" id="backupBody"></div>
+<div id="syncMsg"></div>
+</section>
+<section class="set-sec" role="tabpanel" id="discord" hidden>
+<div class="panel-head"><h2>Discord summary</h2><span class="webhook-state" id="webhookState"></span></div>
+<div class="setting-row">
+<div><b>Auto-post weekly summary</b><p class="note">Posts last week's summary to Discord right after the Thursday reset (00:00 UTC). Empty weeks are skipped.</p></div>
+<label class="toggle"><input type="checkbox" id="autoPost"><span aria-hidden="true"></span><span class="sr">Auto-post weekly summary</span></label>
+</div>
+<div class="ticker" id="autoPostTicker" hidden></div>
 <div class="discord-row">
 <label class="f" style="min-width:180px">Week<select id="summaryWeek"><option value="0">This week (so far)</option><option value="1">Last week</option></select></label>
 <button class="btn primary" type="button" id="postSummary">Post to Discord</button>
-<label class="switch"><input type="checkbox" id="autoPost"> Post last week's summary automatically after the Thursday reset</label>
 </div>
 <div id="discordMsg"></div>
 <pre class="preview" id="summaryPreview" aria-label="Message preview"></pre>
@@ -496,23 +699,22 @@ sync on top, then backups as their own section under a divider. */
 </form>
 <p class="note" id="webhookNote">The default is the webhook saved in <span class="num">.secrets\discord-webhook</span> in your user folder. A webhook you enter here is stored only on this PC.</p>
 </details>
-</details>
-<details class="panel settings" id="syncPanel">
-<summary><h2>Save &amp; sync</h2><span class="webhook-state" id="syncState"></span></summary>
-<div class="sync-body" id="syncBody"></div>
-<div class="sync-body" id="backupBody"></div>
-<div id="syncMsg"></div>
-</details>
-<details class="panel settings" id="settings">
-<summary><h2>Crystal prices &amp; custom bosses</h2></summary>
+</section>
+<section class="set-sec" role="tabpanel" id="settings" hidden>
+<div class="panel-head"><h2>Crystal prices &amp; custom bosses</h2></div>
 <p class="note">Default prices are Heroic crystal values from maplehub.app (October 2026), updated with the v.272 patch notes (November 2026). If a price looks wrong after a patch, type the new value (for example <span class="num">370.5m</span> or <span class="num">1.2b</span>). Clear a box to go back to the default.</p>
 <div id="customForm"></div>
 <div class="tablewrap" id="prices"></div>
-</details>
+</section>
+</div>
+</div>
+</div>
+</dialog>
 </div>
 <dialog id="editorDialog" class="modal" aria-labelledby="editorTitle"></dialog>
 <dialog id="hpDialog" class="modal" aria-labelledby="hpTitle"></dialog>
 <dialog id="hexaDialog" class="modal" aria-labelledby="hexaTitle"></dialog>
-<script src="app.js?v=1.9.1"></script>
+<dialog id="dropDialog" class="modal" aria-labelledby="dropTitle"></dialog>
+<script src="app.js?v=1.9.2"></script>
 </body>
 </html>
