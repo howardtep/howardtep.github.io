@@ -220,7 +220,6 @@ html:has(dialog[open]){overflow:hidden}
 .icon-btn:hover{color:var(--ink);border-color:var(--muted)}
 .pick-sec{display:grid;gap:10px}
 .pick-sec h3{margin:6px 0 0}
-@media (prefers-reduced-motion:no-preference){.modal[open]{animation:modal-in .16s ease-out}@keyframes modal-in{from{opacity:0;transform:translateY(8px)}}}
 /* Boss cards: one tall card per boss, left to right then top to bottom. */
 .bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:12px}
 .bcard{display:grid;grid-template-rows:auto 1fr auto auto;gap:10px;padding:14px 12px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
@@ -363,11 +362,13 @@ and blurred boss-art banners (--art, set inline from the boss icon) on cards. */
 --bg:#0b0c17; --surface:#151729; --sunk:#1e2138; --line:#2a2e4d; --muted:#9ea3c7}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--edge:inset 0 1px 0 rgba(255,255,255,.05);--lift:0 14px 40px -20px rgba(0,0,0,.8);
 --bg:#0b0c17; --surface:#151729; --sunk:#1e2138; --line:#2a2e4d; --muted:#9ea3c7}}
-body{background:
+/* The backdrop glow is its own fixed layer: background-attachment:fixed repaints the whole page on every scroll in Chrome. */
+body{background:var(--bg);min-height:100vh}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;will-change:transform;background:
 radial-gradient(900px 520px at 8% -8%,color-mix(in srgb,#6d4dff 26%,transparent),transparent 70%),
 radial-gradient(800px 520px at 100% 0%,color-mix(in srgb,#2fa4ff 18%,transparent),transparent 70%),
 radial-gradient(900px 700px at 50% 120%,color-mix(in srgb,#b04dff 14%,transparent),transparent 70%),
-var(--bg);background-attachment:fixed;min-height:100vh}
+var(--bg)}
 /* header */
 header.top .title h1{display:flex;align-items:center;gap:12px;
 background:linear-gradient(180deg,var(--ink) 30%,color-mix(in srgb,var(--crystal) 70%,var(--ink)));-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -449,7 +450,8 @@ tr.now{background:linear-gradient(90deg,color-mix(in srgb,#f5b93a 12%,transparen
 /* dialogs */
 .modal{background:linear-gradient(180deg,color-mix(in srgb,var(--surface) 92%,var(--crystal) 8%),var(--surface) 220px);border-color:color-mix(in srgb,var(--crystal) 30%,var(--line));
 box-shadow:0 30px 80px -24px rgba(0,0,0,.75),0 0 0 1px rgba(255,255,255,.03) inset}
-.modal::backdrop{background:rgba(6,6,16,.6);backdrop-filter:blur(4px)}
+/* Plain dimming, no blur and no opening animation: both made dialogs feel slow to open, mostly in Firefox. */
+.modal::backdrop{background:rgba(6,6,16,.72)}
 .modal-foot{background:linear-gradient(180deg,var(--surface),var(--sunk))}
 /* boss picker cards */
 .bcard{position:relative;isolation:isolate;overflow:hidden;background:var(--panel-bg);box-shadow:var(--edge)}
