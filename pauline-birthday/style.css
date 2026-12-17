@@ -1,0 +1,316 @@
+:root {
+  --bg: #3a6190;
+  --bg2: #5a8cbd;
+  --card: #2b4a72;
+  --text: #f7fbff;
+  --muted: #d3e3f4;
+  --accent: #ff4d8d;
+  --accent2: #ffd23f;
+  --good: #5be3ae;
+  --bad: #ff9a9a;
+  --radius: 16px;
+}
+
+* { box-sizing: border-box; }
+
+html, body { margin: 0; min-height: 100%; }
+
+body {
+  background: radial-gradient(circle at 20% 0%, var(--bg2), var(--bg) 60%) fixed;
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.45;
+}
+
+#confetti {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 10;
+}
+
+main {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 32px 18px 60px;
+}
+
+.screen { display: none; text-align: center; }
+.screen.active { display: block; animation: fade-in 0.35s ease; }
+
+@keyframes fade-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+h1 { font-size: clamp(1.8rem, 6vw, 2.6rem); margin: 0.3em 0; }
+h1 span { color: var(--accent2); }
+h2 { font-size: 1.3rem; margin: 0.6em 0 0.9em; }
+
+.cake { font-size: 5rem; animation: bob 2s ease-in-out infinite; }
+@keyframes bob { 50% { transform: translateY(-8px) rotate(-4deg); } }
+
+.lead { font-size: 1.1rem; }
+.muted { color: var(--muted); }
+.error { color: var(--bad); font-size: 0.9rem; margin-top: 1.5em; }
+
+.btn {
+  border: 0;
+  border-radius: 999px;
+  padding: 0.7em 1.5em;
+  font: inherit;
+  font-weight: 600;
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.12);
+  cursor: pointer;
+  transition: transform 0.1s, background 0.2s;
+}
+.btn:hover { background: rgba(255, 255, 255, 0.2); }
+.btn:active { transform: scale(0.97); }
+.btn.primary { background: linear-gradient(135deg, var(--accent), #ff7a59); }
+.btn.big { font-size: 1.2rem; padding: 0.8em 2.4em; margin-top: 1em; }
+
+.progress {
+  height: 8px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 999px;
+  overflow: hidden;
+}
+#progress-bar {
+  height: 100%;
+  width: 0;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+  transition: width 0.4s ease;
+}
+.counter { color: var(--muted); margin: 0.6em 0; }
+
+.card {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 22px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+}
+
+#q-image {
+  display: block;
+  width: 100%;
+  max-height: 320px;
+  object-fit: contain;
+  border-radius: 12px;
+  margin: 14px 0 0;
+  background: rgba(0, 0, 0, 0.25);
+}
+#q-image[hidden] { display: none; }
+#q-image { transition: filter 0.6s ease; }
+/* "Who's that Pokémon?" shadow, revealed after answering */
+#q-image.silhouette { filter: brightness(0); transition: none; }
+/* Small icons (e.g. 32px skill icons): scale up with crisp pixels */
+#q-image.pixel { image-rendering: pixelated; height: 200px; padding: 24px; }
+
+/* Music questions */
+.audio-player { margin: 14px 0 0; }
+.audio-player[hidden] { display: none; }
+.audio-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  border: 2px solid rgba(255, 210, 63, 0.5);
+  background: rgba(255, 210, 63, 0.1);
+  color: var(--text);
+  border-radius: 999px;
+  padding: 12px 22px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.audio-btn:hover { border-color: var(--accent2); }
+.eq { display: inline-flex; align-items: flex-end; gap: 3px; height: 22px; }
+.eq i {
+  width: 4px;
+  height: 30%;
+  background: var(--accent2);
+  border-radius: 2px;
+}
+.audio-player.playing .eq i { animation: eq 0.9s ease-in-out infinite; }
+.audio-player.playing .eq i:nth-child(2) { animation-delay: -0.6s; }
+.audio-player.playing .eq i:nth-child(3) { animation-delay: -0.3s; }
+.audio-player.playing .eq i:nth-child(4) { animation-delay: -0.75s; }
+.audio-player.playing .eq i:nth-child(5) { animation-delay: -0.15s; }
+@keyframes eq { 0%, 100% { height: 25%; } 50% { height: 100%; } }
+
+.choices { display: grid; gap: 10px; }
+@media (min-width: 520px) { .choices { grid-template-columns: 1fr 1fr; } }
+
+.choice {
+  border: 2px solid rgba(255, 255, 255, 0.15);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text);
+  border-radius: 12px;
+  padding: 14px;
+  font: inherit;
+  font-size: 1.05rem;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s, transform 0.1s;
+}
+.nowrap { white-space: nowrap; }
+
+.inline-icon {
+  height: 1.4em;
+  width: auto;
+  vertical-align: -0.3em;
+  margin: 0 0.1em 0 0.25em;
+  image-rendering: pixelated;
+}
+
+.choice.has-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+.choice-icon {
+  width: 40px;
+  height: 40px;
+  image-rendering: pixelated;
+  flex-shrink: 0;
+}
+.choice:hover:not(:disabled) { border-color: var(--accent2); }
+.choice:active:not(:disabled) { transform: scale(0.98); }
+.choice:disabled { cursor: default; opacity: 0.6; }
+.choice.correct { border-color: var(--good); background: rgba(46, 204, 143, 0.2); opacity: 1; }
+.choice.wrong { border-color: var(--bad); background: rgba(255, 90, 90, 0.2); opacity: 1; animation: shake 0.4s; }
+
+@keyframes shake {
+  20%, 60% { transform: translateX(-6px); }
+  40%, 80% { transform: translateX(6px); }
+}
+
+.feedback { font-weight: 700; min-height: 1.4em; margin: 14px 0 6px; }
+.feedback.good { color: var(--good); }
+.feedback.bad { color: var(--bad); }
+
+.score {
+  font-size: 3rem;
+  font-weight: 800;
+  margin: 0.1em 0;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.gift {
+  font-size: 6rem;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  margin-top: 0.4em;
+  animation: wiggle 1.4s ease-in-out infinite;
+}
+.gift:disabled { cursor: default; }
+.gift.opened { animation: pop 0.5s forwards; }
+
+@keyframes wiggle {
+  0%, 60%, 100% { transform: rotate(0); }
+  70% { transform: rotate(-10deg); }
+  80% { transform: rotate(10deg); }
+  90% { transform: rotate(-6deg); }
+}
+@keyframes pop { 50% { transform: scale(1.3); } 100% { transform: scale(0.8); opacity: 0.5; } }
+
+.prize { margin-top: 1em; animation: fade-in 0.5s ease; }
+.prize-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+a.btn { display: inline-block; text-decoration: none; }
+.btn[hidden] { display: none; }
+.prize code {
+  display: block;
+  font-size: clamp(1.1rem, 5vw, 1.6rem);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--accent2);
+  background: rgba(0, 0, 0, 0.3);
+  border: 2px dashed var(--accent2);
+  border-radius: 12px;
+  padding: 14px;
+  margin: 8px 0 14px;
+  word-break: break-all;
+  user-select: all;
+}
+
+/* Final question: lines pop in one by one, then the choices.
+   visibility keeps hidden choices from being clicked early. */
+.pop-line { animation: pop-in 0.45s cubic-bezier(0.2, 1.5, 0.4, 1) both; }
+#q-text .pop-line { display: block; width: fit-content; margin: 0.35em auto; font-size: min(1.5rem, 5.6vw); }
+#q-text .pop-line:first-child { color: var(--accent2); font-size: 1.9rem; }
+/* Big lines: appear big, hold, then shrink into place (--big and --shift are set in app.js) */
+#q-text .pop-line.big {
+  position: relative;
+  z-index: 5;
+  white-space: nowrap;
+  animation: zoom-in-place 1.9s both;
+}
+@keyframes zoom-in-place {
+  0% { opacity: 0; visibility: hidden; transform: translateY(var(--shift)) scale(calc(var(--big) * 0.8)); animation-timing-function: ease-out; }
+  20%, 55% { opacity: 1; visibility: visible; transform: translateY(var(--shift)) scale(var(--big)); animation-timing-function: cubic-bezier(0.6, 0, 0.2, 1); }
+  100% { opacity: 1; visibility: visible; transform: none; }
+}
+@keyframes pop-in {
+  from { opacity: 0; transform: scale(0.5); visibility: hidden; }
+  to { opacity: 1; transform: none; visibility: visible; }
+}
+
+/* Birthday decorations along the bottom of every screen */
+.decor { --u: 1px; position: fixed; inset: auto 0 0; height: 0; z-index: 0; pointer-events: none; }
+.decor .balloon, .decor .present { position: absolute; }
+.decor .present {
+  width: calc(100 * var(--u) * var(--size));
+  height: calc(100 * var(--u) * var(--size));
+  bottom: 0;
+  transform: translateX(-50%);
+}
+/* Balloons float from below the screen to above it, forever. app.js moves
+   each one to a new spot and color before it comes up again. */
+.decor .balloon {
+  --h: calc(160 * var(--u) * var(--size));
+  width: calc(64 * var(--u) * var(--size));
+  height: var(--h);
+  bottom: calc(-1 * var(--h));
+  margin-left: calc(-32 * var(--u) * var(--size));
+  opacity: 0.85;
+  animation: float-up 20s linear infinite;
+}
+@keyframes float-up {
+  0% { transform: translate(0, 0) rotate(-4deg); }
+  25% { transform: translate(14px, calc((100vh + var(--h)) * -0.25)) rotate(4deg); }
+  50% { transform: translate(0, calc((100vh + var(--h)) * -0.5)) rotate(-4deg); }
+  75% { transform: translate(-14px, calc((100vh + var(--h)) * -0.75)) rotate(4deg); }
+  100% { transform: translate(0, calc((100vh + var(--h)) * -1.02)) rotate(-4deg); }
+}
+/* A few faint confetti pieces drifting down (added by app.js) */
+.decor .bit {
+  position: fixed;
+  top: -20px;
+  width: 7px;
+  height: 11px;
+  border-radius: 1px;
+  opacity: 0.45;
+  animation: drift-down 20s linear infinite;
+}
+@keyframes drift-down {
+  0% { transform: translate(0, 0) rotate(0) rotateX(0); }
+  50% { transform: translate(30px, 52vh) rotate(200deg) rotateX(540deg); }
+  100% { transform: translate(-10px, calc(100vh + 40px)) rotate(400deg) rotateX(1080deg); }
+}
+/* Keep the quiz on top, with room to scroll clear of the decorations */
+main { position: relative; z-index: 1; padding-bottom: 130px; }
+@media (max-width: 700px) {
+  .decor { --u: 0.6px; }
+  .decor .wide-only, .decor .bit:nth-of-type(2n) { display: none; }
+  .decor .balloon { opacity: 0.5; } /* they pass behind text here */
+  main { padding-bottom: 90px; }
+}
+@media (prefers-reduced-motion: reduce) { .decor .balloon { animation: none; bottom: 110px; } .decor .bit { display: none; } }

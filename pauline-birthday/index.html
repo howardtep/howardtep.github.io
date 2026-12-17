@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#3a6190" />
+  <meta name="robots" content="noindex" />
+  <title>Birthday Quiz</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎂</text></svg>" />
+  <link rel="stylesheet" href="style.css?v=19" />
+</head>
+<body>
+  <canvas id="confetti"></canvas>
+
+  <!-- Birthday decorations along the bottom, behind the quiz -->
+  <div id="decor" class="decor" aria-hidden="true">
+    <svg width="0" height="0">
+      <symbol id="balloon" viewBox="0 0 60 150">
+        <path d="M30 76 q-9 18 0 36 t0 38" fill="none" stroke="rgba(255,255,255,0.35)" stroke-width="1.5" />
+        <path d="M30 70 l-5 8 h10 z" fill="currentColor" />
+        <ellipse cx="30" cy="37" rx="27" ry="34" fill="currentColor" />
+        <ellipse cx="20" cy="24" rx="6" ry="10" fill="#fff" opacity="0.4" transform="rotate(20 20 24)" />
+      </symbol>
+      <symbol id="present" viewBox="0 0 100 100">
+        <path d="M50 26 C34 -4 10 12 50 27 C90 12 66 -4 50 26 z" fill="none" stroke="var(--ribbon)" stroke-width="7" stroke-linejoin="round" />
+        <rect x="9" y="44" width="82" height="56" rx="4" fill="currentColor" />
+        <rect x="9" y="44" width="82" height="7" fill="#000" opacity="0.18" />
+        <g fill="#fff" opacity="0.28"><circle cx="24" cy="63" r="4" /><circle cx="31" cy="84" r="4" /><circle cx="69" cy="65" r="4" /><circle cx="78" cy="85" r="4" /></g>
+        <rect x="3" y="27" width="94" height="18" rx="4" fill="currentColor" />
+        <rect x="42" y="27" width="16" height="73" fill="var(--ribbon)" />
+      </symbol>
+    </svg>
+    <svg class="balloon" style="left:4%; --size:0.95; color:#ff4d8d; animation-duration:17s; animation-delay:0s"><use href="#balloon" /></svg>
+    <svg class="balloon" style="left:12%; --size:0.75; color:#ffd23f; animation-duration:21s; animation-delay:-11.6s"><use href="#balloon" /></svg>
+    <svg class="balloon wide-only" style="left:23%; --size:0.85; color:#3ee6c1; animation-duration:19s; animation-delay:-5.7s"><use href="#balloon" /></svg>
+    <svg class="balloon wide-only" style="left:33%; --size:0.65; color:#7c5cff; animation-duration:24s; animation-delay:-19.2s"><use href="#balloon" /></svg>
+    <svg class="balloon wide-only" style="left:67%; --size:0.7; color:#ff8a3d; animation-duration:23s; animation-delay:-3.4s"><use href="#balloon" /></svg>
+    <svg class="balloon wide-only" style="left:78%; --size:0.85; color:#ff4d8d; animation-duration:18s; animation-delay:-12.6s"><use href="#balloon" /></svg>
+    <svg class="balloon" style="left:88%; --size:0.75; color:#7c5cff; animation-duration:22s; animation-delay:-8.8s"><use href="#balloon" /></svg>
+    <svg class="balloon" style="left:96%; --size:0.95; color:#3ee6c1; animation-duration:16s; animation-delay:-13.6s"><use href="#balloon" /></svg>
+    <svg class="present" style="left:6%; --size:1; color:#7c5cff; --ribbon:#ffd23f"><use href="#present" /></svg>
+    <svg class="present wide-only" style="left:14%; --size:0.72; color:#ff4d8d; --ribbon:#ffffff"><use href="#present" /></svg>
+    <svg class="present" style="left:25%; --size:0.85; color:#3ee6c1; --ribbon:#ff4d8d"><use href="#present" /></svg>
+    <svg class="present wide-only" style="left:40%; --size:0.6; color:#ff8a3d; --ribbon:#ffffff"><use href="#present" /></svg>
+    <svg class="present" style="left:50%; --size:0.78; color:#ff4d8d; --ribbon:#ffd23f"><use href="#present" /></svg>
+    <svg class="present wide-only" style="left:60%; --size:0.6; color:#7c5cff; --ribbon:#3ee6c1"><use href="#present" /></svg>
+    <svg class="present" style="left:74%; --size:0.85; color:#ffd23f; --ribbon:#ff4d8d"><use href="#present" /></svg>
+    <svg class="present wide-only" style="left:85%; --size:0.72; color:#3ee6c1; --ribbon:#7c5cff"><use href="#present" /></svg>
+    <svg class="present" style="left:93%; --size:1; color:#ff4d8d; --ribbon:#ffd23f"><use href="#present" /></svg>
+  </div>
+
+  <main>
+    <!-- Start -->
+    <section id="start" class="screen active">
+      <div class="cake">🎂</div>
+      <h1>Happy Birthday, <span id="friend-name"></span>!</h1>
+      <p id="intro" class="lead"></p>
+      <button id="start-btn" class="btn primary big">Start</button>
+      <p id="setup-error" class="error" hidden></p>
+    </section>
+
+    <!-- Question -->
+    <section id="question" class="screen">
+      <div class="progress"><div id="progress-bar"></div></div>
+      <p class="counter"><span id="round-label"></span><span id="q-num"></span> / <span id="q-total"></span></p>
+      <div class="card">
+        <img id="q-image" alt="" />
+        <div id="q-audio" class="audio-player" hidden>
+          <button id="audio-btn" class="audio-btn" type="button">
+            <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+            <span id="audio-label">▶ Play music</span>
+          </button>
+          <audio id="audio-el" preload="auto" loop></audio>
+        </div>
+        <h2 id="q-text"></h2>
+        <div id="choices" class="choices"></div>
+        <p id="feedback" class="feedback">&nbsp;</p>
+        <button id="next-btn" class="btn primary" hidden>Next →</button>
+      </div>
+    </section>
+
+    <!-- Result -->
+    <section id="result" class="screen">
+      <h1 id="result-title"></h1>
+      <p id="result-score" class="score"></p>
+      <p id="result-text" class="lead"></p>
+
+      <div id="gift-area" hidden>
+        <button id="gift-btn" class="gift" aria-label="Open your gift">🎁</button>
+        <p class="muted" id="gift-hint">Tap to open</p>
+        <div id="prize" class="card prize" hidden>
+          <p class="muted">Your NX gift code</p>
+          <code id="prize-code"></code>
+          <div class="prize-actions">
+            <button id="copy-btn" class="btn">Copy code</button>
+            <a id="redeem-btn" class="btn primary" href="https://www.nexon.com/wallet/en/add-balance" target="_blank" rel="noopener noreferrer">Redeem on Nexon ↗</a>
+          </div>
+          <p id="prize-message" class="lead"></p>
+        </div>
+      </div>
+
+      <button id="retry-btn" class="btn primary big" hidden>Try again</button>
+    </section>
+  </main>
+
+  <script src="questions.js?v=57"></script>
+  <script src="lock.js?v=3"></script>
+  <script src="app.js?v=36"></script>
+</body>
+</html>
