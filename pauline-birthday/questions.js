@@ -33,7 +33,7 @@
 const QUIZ = {
   friendName: "Pauline",
   intro:
-    "25 questions for your 25th birthday. Answer all questions correctly to unlock your present.",
+    "25 questions for your 25th birthday. Your gift awaits at the end.",
   successMessage: "You did it, Happy birthday!",
 
   // Paste the output of make-prize.html here. Leave null until then.
