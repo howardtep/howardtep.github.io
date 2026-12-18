@@ -168,6 +168,14 @@ header.top .top-right{display:grid;gap:10px;justify-items:end;margin-left:auto}
 .sprite.ph{font:800 1.4rem var(--f-display);color:var(--muted)}
 .ident{display:flex;gap:12px;align-items:center;min-width:0}
 .ident .who{display:grid;gap:2px;min-width:0;flex:1}
+/* Refresh badge on the avatar: updates the character from the rankings (replaced the footer's text button). */
+.sprite-wrap{position:relative;flex:none;display:grid}
+.refresh-btn{position:absolute;right:-3px;bottom:-3px;width:24px;height:24px;padding:0;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);background:var(--surface);color:var(--muted);box-shadow:0 2px 6px rgba(0,0,0,.35);transition:color .15s,border-color .15s}
+.refresh-btn:hover,.refresh-btn:focus-visible{color:var(--crystal);border-color:color-mix(in srgb,var(--crystal) 60%,var(--line))}
+.refresh-btn:disabled{cursor:progress}
+.refresh-btn.busy svg{animation:refresh-spin .8s linear infinite}
+@keyframes refresh-spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.refresh-btn.busy svg{animation:none}}
 .world{font-size:.78rem;color:var(--muted)}
 .lookup{display:flex;gap:8px;align-items:end;flex-wrap:wrap}
 .lookup .f{flex:1;min-width:180px}
@@ -325,7 +333,9 @@ td.note-cell{white-space:normal;color:var(--muted);font-size:.84rem;min-width:14
 .pitch:hover{border-color:var(--muted)}
 .pitch[aria-pressed="true"]{border-color:var(--crystal);background:color-mix(in srgb, var(--crystal) 9%, var(--bg));box-shadow:inset 0 0 0 1px var(--crystal)}
 .drop-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
-.foot-links{display:flex;gap:16px;margin-left:auto}
+/* Character card footer: links centered as one row; on a narrow card they wrap onto centered lines. */
+.char-foot{justify-content:center;flex-wrap:wrap;gap:6px 16px}
+.foot-links{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px}
 .price-in{width:120px;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:5px 8px;font:.85rem var(--f-mono);text-align:right}
 details.settings>summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center}
 details.settings>summary::-webkit-details-marker{display:none}
@@ -553,7 +563,7 @@ box-shadow:0 30px 80px -24px rgba(0,0,0,.75),0 0 0 1px rgba(255,255,255,.03) ins
 .ticker .when{font-size:.85rem;color:var(--muted)}
 .ticker.warn .count{font-size:1rem;color:var(--warn)}
 </style>
-<link rel="stylesheet" href="hexa.css?v=1.9.3">
+<link rel="stylesheet" href="hexa.css?v=1.9.4">
 </head>
 <body>
 <div class="wrap">
@@ -720,6 +730,6 @@ box-shadow:0 30px 80px -24px rgba(0,0,0,.75),0 0 0 1px rgba(255,255,255,.03) ins
 <dialog id="hpDialog" class="modal" aria-labelledby="hpTitle"></dialog>
 <dialog id="hexaDialog" class="modal" aria-labelledby="hexaTitle"></dialog>
 <dialog id="dropDialog" class="modal" aria-labelledby="dropTitle"></dialog>
-<script src="app.js?v=1.9.3"></script>
+<script src="app.js?v=1.9.4"></script>
 </body>
 </html>
