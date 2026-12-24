@@ -1,23 +1,62 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="./src/assets/sui.jpg" />
-    <!-- <link
-      rel="icon"
-      type="image/svg+xml"
-    /> -->
-    <link
-      rel="stylesheet"
-      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
-      integrity="sha384-9ndCyUaIbzAi2FUVXJi0CjmCapSmO7SnpJef0486qhLnuZ2cdeRhO02iuK6FUUVM"
-      crossorigin="anonymous"
-    />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Howard</title>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/index.jsx"></script>
-  </body>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Howard</title>
+<meta name="description" content="Small web apps by Howard: a MapleStory tracker, a Pokémon quiz, guitar practice and more.">
+<meta name="theme-color" content="#0b1030">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%2322234f'/><path d='M10 8v16M22 8v16M10 16h12' stroke='white' stroke-width='3.5' stroke-linecap='round'/></svg>">
+<link rel="stylesheet" href="/home/home.css">
+</head>
+<body>
+<header class="hero">
+  <div class="scene" id="scene"></div>
+  <div class="intro">
+    <h1>Howard</h1>
+    <p>Small web apps I've made. Play with them here, or open one up.</p>
+  </div>
+  <a class="walk-link" href="/walking-couple/">Change their heights in Evening Walk</a>
+</header>
+
+<main>
+  <section class="tile boss w7">
+    <a class="text" href="/boss-tracker/"><h2>Boss Tracker</h2><p>MapleStory tracker</p></a>
+    <div class="bosses" id="bosses" role="group" aria-label="Tick off bosses"></div>
+    <p class="row"><span id="cleared" aria-live="polite">Tap a boss to clear it</span><span id="reset"></span></p>
+  </section>
+
+  <section class="tile poke w5">
+    <a class="text" href="/pokemon/"><h2>Name Every Pokémon</h2><p>A quiz for naming all Pokémon</p></a>
+    <div class="mon"><img id="mon" width="230" height="230" alt="Silhouette of a mystery Pokémon"></div>
+    <form id="guess" autocomplete="off">
+      <input id="name" aria-label="Who's that Pokémon?" placeholder="Who's that Pokémon?" autocapitalize="off" spellcheck="false" enterkeyhint="go">
+      <button id="go">Guess</button>
+      <button type="button" id="skip" class="quiet">Give up</button>
+    </form>
+    <p class="say" id="say" aria-live="polite"></p>
+  </section>
+
+  <section class="tile guitar w5">
+    <a class="text" href="/guitar/"><h2>Guitar Practice</h2><p>A tuner, chords and daily drills for beginners</p></a>
+    <svg id="neck" viewBox="-20 -4 240 214" aria-hidden="true"></svg>
+    <div class="pills" id="chords" role="group" aria-label="Strum a chord"></div>
+  </section>
+
+  <section class="tile price w7">
+    <a class="text" href="/price-tracker/"><h2>Crypto Price Tracker</h2><p>Search for a coin, check its price and save favorites</p></a>
+    <div class="quote">
+      <div aria-live="polite"><strong id="usd">&nbsp;</strong><span id="change">&nbsp;</span></div>
+      <div class="pills" id="coins" role="group" aria-label="Coin"></div>
+    </div>
+    <svg id="chart" viewBox="0 0 640 200" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg>
+  </section>
+</main>
+<footer><a href="https://github.com/howardtep">GitHub</a></footer>
+
+<script src="/pokemon/data.js"></script>
+<script src="/guitar/audio.js"></script>
+<script src="/guitar/chords.js"></script>
+<script src="/home/home.js"></script>
+</body>
 </html>
