@@ -616,7 +616,7 @@ background:radial-gradient(ellipse 75% 42% at 50% 104%,light-dark(#83c08f,#4f8f5
 .clock b{font-weight:800;font-variant-numeric:tabular-nums}
 .app-version{color:light-dark(#2f5058,#c4d8d6);font-size:.8rem}
 </style>
-<link rel="stylesheet" href="hexa.css?v=1.9.6">
+<link rel="stylesheet" href="hexa.css?v=2.0.0">
 </head>
 <body>
 <div class="scene" aria-hidden="true">
@@ -751,6 +751,10 @@ background:radial-gradient(ellipse 75% 42% at 50% 104%,light-dark(#83c08f,#4f8f5
 <button type="button" data-theme-set="dark" aria-pressed="false">Dark</button>
 </div>
 </div>
+<div class="setting-row" id="loginRow" hidden>
+<div><b>Start with Windows</b><p class="note">Opens Boss Tracker when you sign in to this PC, without showing the window. It waits in the system tray, or minimized on the taskbar if Close to system tray is off.</p></div>
+<label class="toggle"><input type="checkbox" id="startAtLogin"><span aria-hidden="true"></span><span class="sr">Start with Windows</span></label>
+</div>
 <div class="setting-row" id="trayRow">
 <div><b>Close to system tray</b><p class="note">The close button hides Boss Tracker to the tray instead of quitting, so it keeps running (and can auto-post to Discord at reset). Right-click the tray icon to quit.</p></div>
 <label class="toggle"><input type="checkbox" id="closeToTray"><span aria-hidden="true"></span><span class="sr">Close to system tray</span></label>
@@ -800,6 +804,6 @@ background:radial-gradient(ellipse 75% 42% at 50% 104%,light-dark(#83c08f,#4f8f5
 <dialog id="hpDialog" class="modal" aria-labelledby="hpTitle"></dialog>
 <dialog id="hexaDialog" class="modal" aria-labelledby="hexaTitle"></dialog>
 <dialog id="dropDialog" class="modal" aria-labelledby="dropTitle"></dialog>
-<script src="app.js?v=1.9.6"></script>
+<script src="app.js?v=2.0.0"></script>
 </body>
 </html>
