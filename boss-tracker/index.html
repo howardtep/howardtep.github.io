@@ -7,23 +7,24 @@
 <title>Boss Tracker</title>
 <link rel="icon" href="icon.png">
 <meta name="description" content="MapleStory Heroic boss clear and crystal income tracker">
-<style>@font-face{font-family:Bricolage Grotesque;src:url(fonts/bricolage-grotesque.woff2) format("woff2");font-weight:200 800;font-display:swap}@font-face{font-family:Figtree;src:url(fonts/figtree.woff2) format("woff2");font-weight:300 900;font-display:swap}@font-face{font-family:JetBrains Mono;src:url(fonts/jetbrains-mono.woff2) format("woff2");font-weight:100 800;font-display:swap}</style>
+<style>@font-face{font-family:Bagel Fat One;src:url(fonts/bagel-fat-one.woff2) format("woff2");font-weight:400;font-display:swap}@font-face{font-family:Nunito;src:url(fonts/nunito.woff2) format("woff2");font-weight:200 1000;font-display:swap}</style>
 <style>
 /* Layout: a status header with reset clocks, a summary strip, then one card per character in a wrapping grid; history and settings below. */
+/* Henesys: a clear morning in the light theme, dusk with lit windows in the dark one. Each color is light-dark(morning, dusk). */
 :root{
---bg:#f1f2f7; --surface:#ffffff; --sunk:#e8e9f2; --ink:#1b1d2a; --muted:#5f6380; --line:#dcdeea;
---crystal:#5b3fd0; --crystal-soft:#ece8fd; --meso:#9a6b0c; --good:#23804f; --good-soft:#e2f4ea; --warn:#b4431f; --warn-soft:#fbe9e2;
---f-display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
---f-body:"Figtree", "Segoe UI", system-ui, sans-serif;
---f-mono:"JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
---r:10px;
+color-scheme:light dark;
+--bg:light-dark(#dfeee6,#0e2027); --surface:light-dark(#fffefa,#17303a); --sunk:light-dark(#e9f1ea,#1f3d48);
+--ink:light-dark(#1b3038,#f7f0df); --muted:light-dark(#50686c,#a3bcbd); --line:light-dark(#c8dad0,#2d4f5b);
+--crystal:light-dark(#bd3a25,#ff9178); --crystal-soft:light-dark(#fbe5dd,#4a2b2b);
+--meso:light-dark(#8a5900,#ffcf66); --good:light-dark(#2c7436,#95d873); --good-soft:light-dark(#dff1da,#22432f);
+--warn:light-dark(#a8234f,#ff9db4); --warn-soft:light-dark(#fbe3ea,#472838);
+--f-display:"Bagel Fat One", "Nunito", "Segoe UI", system-ui, sans-serif;
+--f-body:"Nunito", "Segoe UI", system-ui, sans-serif;
+--f-mono:"Nunito", "Segoe UI", system-ui, sans-serif;  /* numbers: Nunito with even-width digits */
+--r:16px;
 }
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
---bg:#11121b; --surface:#1a1c29; --sunk:#232537; --ink:#ecedf6; --muted:#9a9eba; --line:#2d3046;
---crystal:#a491ff; --crystal-soft:#2a2550; --meso:#e6b64c; --good:#52c78a; --good-soft:#173528; --warn:#f08460; --warn-soft:#3d2219; color-scheme:dark}}
-:root[data-theme="dark"]{
---bg:#11121b; --surface:#1a1c29; --sunk:#232537; --ink:#ecedf6; --muted:#9a9eba; --line:#2d3046;
---crystal:#a491ff; --crystal-soft:#2a2550; --meso:#e6b64c; --good:#52c78a; --good-soft:#173528; --warn:#f08460; --warn-soft:#3d2219; color-scheme:dark}
+:root[data-theme="light"]{color-scheme:light}
+:root[data-theme="dark"]{color-scheme:dark}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--f-body)}
@@ -353,41 +354,48 @@ details.settings[open]>summary::after{content:"Hide"}
 .webhook-state.missing{color:var(--warn)}
 .emptystate{background:var(--surface);border:1px dashed var(--line);border-radius:var(--r);padding:28px;display:grid;gap:10px;justify-items:start}
 @media (prefers-reduced-motion:no-preference){.boss .box{transition:background .12s,border-color .12s}}
-/* ---------- MapleStory-style skin ----------
-Layered over the base styles above: aurora background, glassy panels, gradient accents,
+/* ---------- Henesys skin ----------
+Layered over the base styles above: the village scene behind the header, raised game-style buttons,
 and blurred boss-art banners (--art, set inline from the boss icon) on cards. */
 :root{
---grad-accent:linear-gradient(135deg,#4f7bff,#8b5cf6 60%,#b061ff);
---grad-gold:linear-gradient(90deg,#f5b93a,#ffd876);
---grad-good:linear-gradient(135deg,#2fbf71,#5ee0a0);
---grad-hp:linear-gradient(180deg,#e0342f,#b3161b);
---panel-bg:linear-gradient(180deg,color-mix(in srgb,var(--surface) 100%,#fff 3%),var(--surface));
---edge:inset 0 1px 0 rgba(255,255,255,.7);
---lift:0 10px 30px -18px rgba(40,30,90,.35);
---glow-accent:0 0 0 1px color-mix(in srgb,var(--crystal) 55%,transparent),0 8px 28px -10px color-mix(in srgb,var(--crystal) 55%,transparent);
---glow-main:0 0 0 1px #f2b84b,0 10px 34px -12px rgba(242,184,75,.55);
---r:14px;
+--accent-fill:#c63d27; --accent-edge:#8c2415;
+--grad-accent:linear-gradient(#d14730,#bd3822);
+--grad-gold:linear-gradient(#ffd876,#f5b93a);
+--grad-crystal:linear-gradient(#7fd0ee,#3f9fcb);
+--grad-good:linear-gradient(#7cc95c,#4fa63f);
+--grad-hp:linear-gradient(180deg,#d9362f,#b3161b);
+--panel-bg:var(--surface);
+--edge:inset 0 1px 0 light-dark(#fff,rgba(255,255,255,.06));
+--lift:0 3px 0 light-dark(#c3d7cb,#0a181e);
+--glow-accent:0 0 0 2px var(--crystal);
+--glow-main:0 0 0 2px #f2b84b,0 5px 0 light-dark(#d29a35,#8a6320);
 }
-:root[data-theme="dark"]{--edge:inset 0 1px 0 rgba(255,255,255,.05);--lift:0 14px 40px -20px rgba(0,0,0,.8);
---bg:#0b0c17; --surface:#151729; --sunk:#1e2138; --line:#2a2e4d; --muted:#9ea3c7}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--edge:inset 0 1px 0 rgba(255,255,255,.05);--lift:0 14px 40px -20px rgba(0,0,0,.8);
---bg:#0b0c17; --surface:#151729; --sunk:#1e2138; --line:#2a2e4d; --muted:#9ea3c7}}
-/* The backdrop glow is its own fixed layer: background-attachment:fixed repaints the whole page on every scroll in Chrome. */
-body{background:var(--bg);min-height:100vh}
-body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;will-change:transform;background:
-radial-gradient(900px 520px at 8% -8%,color-mix(in srgb,#6d4dff 26%,transparent),transparent 70%),
-radial-gradient(800px 520px at 100% 0%,color-mix(in srgb,#2fa4ff 18%,transparent),transparent 70%),
-radial-gradient(900px 700px at 50% 120%,color-mix(in srgb,#b04dff 14%,transparent),transparent 70%),
-var(--bg)}
+body{background:var(--bg);min-height:100vh;position:relative}
+/* The village behind the header. Drawn once and never repainted; only the leaves move, once, at launch. */
+.scene{position:absolute;inset:0 0 auto;height:330px;z-index:-1;overflow:hidden;pointer-events:none;
+background:linear-gradient(light-dark(#a9d8ea,#142f4a),light-dark(#d3ecdf,#2c5560) 62%,var(--bg))}
+.scene svg{position:absolute;top:0;left:50%;width:4000px;height:330px;transform:translateX(-50%)}
+.scene .far{fill:light-dark(#a5d3b4,#24505a)} .scene .mid{fill:light-dark(#83c08f,#1b414a)} .scene .near{fill:var(--bg)}
+.scene .cap{fill:light-dark(#d9523b,#b8432f)} .scene .cap2{fill:light-dark(#eda23a,#b87a2b)} .scene .spot{fill:light-dark(#fff4dc,#e8c9a4)}
+.scene .stem{fill:light-dark(#fff4dc,#6d6a62)} .scene .door{fill:light-dark(#9a6238,#3a2b26)} .scene .win{fill:light-dark(#7fb9cc,#ffd876)}
+.scene .tree{fill:light-dark(#5fa873,#17373f)} .scene .orb{fill:light-dark(#fff3b8,#fbeec2)} .scene .cloud{fill:light-dark(#fff,transparent);opacity:.75}
+.scene .star{fill:light-dark(transparent,#f7f0df)}
+.leaf{position:absolute;top:-30px;width:18px;height:18px;background:light-dark(#d9523b,#ff9178);clip-path:var(--leaf);opacity:0}
+.leaf:nth-child(even){background:#f5b93a;width:14px;height:14px}
+@media (prefers-reduced-motion:no-preference){.leaf{animation:leaf-fall 6s cubic-bezier(.4,.1,.7,1) both}}
+@keyframes leaf-fall{0%{opacity:0;transform:none}12%{opacity:1}80%{opacity:1}100%{opacity:0;transform:translate(-130px,330px) rotate(-420deg)}}
+:root{--leaf:polygon(50% 0,58% 18%,71% 12%,68% 37%,82% 26%,85% 35%,99% 33%,92% 48%,99% 54%,73% 73%,75% 82%,53% 78%,54% 100%,46% 100%,47% 78%,25% 82%,27% 73%,1% 54%,8% 48%,1% 33%,15% 35%,18% 26%,32% 37%,29% 12%,42% 18%)}
+header.top{padding-bottom:64px}
+/* Narrow windows: the header wraps over the scene, so keep only the hills, stars and trees behind the text. */
+@media (max-width:900px){.scene .orb,.scene .cloud,.scene .village{display:none}header.top{padding-bottom:20px}}
 /* header */
-header.top .title h1{display:flex;align-items:center;gap:12px;
-background:linear-gradient(180deg,var(--ink) 30%,color-mix(in srgb,var(--crystal) 70%,var(--ink)));-webkit-background-clip:text;background-clip:text;color:transparent}
-header.top .title h1::before{content:"";width:.9em;height:.9em;flex:none;border-radius:4px;transform:rotate(45deg) scale(.78);
-background:var(--grad-accent);box-shadow:0 0 18px rgba(139,92,246,.7),inset 0 0 0 2px rgba(255,255,255,.35)}
-.eyebrow{color:color-mix(in srgb,var(--crystal) 55%,var(--muted))}
+header.top .title h1{display:flex;align-items:center;gap:12px;font-size:clamp(1.8rem,3.8cqi,2.8rem);line-height:1}
+header.top .title h1::before{content:"";width:.95em;height:.95em;flex:none;background:light-dark(#c63d27,#ff7a5c);clip-path:var(--leaf);transform:rotate(-14deg)}
+.eyebrow{color:var(--muted)}
+header.top .eyebrow{color:light-dark(#2f5058,#c4d8d6)}
 .clock{background:color-mix(in srgb,var(--surface) 80%,transparent);backdrop-filter:blur(8px);box-shadow:var(--edge)}
 .clock::before{content:"";width:7px;height:7px;border-radius:50%;align-self:center;background:#5ee0a0;box-shadow:0 0 8px #5ee0a0}
-.clock:nth-child(2)::before{background:#a78bfa;box-shadow:0 0 8px #a78bfa}
+.clock:nth-child(2)::before{background:#ff9178;box-shadow:0 0 8px #ff9178}
 .clock:nth-child(3)::before{background:#f5b93a;box-shadow:0 0 8px #f5b93a}
 .seg{background:color-mix(in srgb,var(--surface) 80%,transparent)}
 .seg button[aria-pressed="true"]{background:var(--grad-accent);color:#fff}
@@ -396,11 +404,6 @@ background:var(--grad-accent);box-shadow:0 0 18px rgba(139,92,246,.7),inset 0 0 
 .panel,.summary,.card{border-radius:var(--r)}
 /* summary strip */
 .stat{position:relative;padding:18px 20px 16px}
-.stat::before{content:"";position:absolute;left:20px;right:20px;top:0;height:2px;border-radius:0 0 2px 2px;opacity:.9}
-.stat:nth-child(1)::before{background:var(--grad-gold);box-shadow:0 0 12px rgba(245,185,58,.6)}
-.stat:nth-child(2)::before{background:var(--grad-accent);box-shadow:0 0 12px rgba(139,92,246,.6)}
-.stat:nth-child(3)::before{background:var(--grad-hp);box-shadow:0 0 12px rgba(224,52,47,.55)}
-.stat:nth-child(4)::before{background:linear-gradient(90deg,#2fa4ff,#7cd4ff);box-shadow:0 0 12px rgba(47,164,255,.55)}
 .stat .v{font-size:clamp(1.25rem,2.2cqi,1.65rem);white-space:nowrap}
 /* Summary strip: four across on wide windows, 2x2 when the cells would get too narrow for the numbers, one column on very small windows. */
 .summary{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -408,7 +411,7 @@ background:var(--grad-accent);box-shadow:0 0 18px rgba(139,92,246,.7),inset 0 0 
 @container page (max-width:490px){.summary{grid-template-columns:minmax(0,1fr)}}
 .earn-bar,.cap-bar{background:color-mix(in srgb,var(--sunk) 85%,#000 5%);box-shadow:inset 0 1px 2px rgba(0,0,0,.25)}
 .earn-bar i{background:var(--grad-gold);box-shadow:0 0 10px rgba(245,185,58,.55);border-radius:inherit}
-.cap-bar i{background:var(--grad-accent);box-shadow:0 0 10px rgba(139,92,246,.55);border-radius:inherit}
+.cap-bar i{background:var(--grad-accent);box-shadow:0 0 10px rgba(198,61,39,.55);border-radius:inherit}
 .cap-bar i.over{background:var(--grad-good)}
 /* character cards */
 .card{transition:transform .15s ease,box-shadow .15s ease}
@@ -435,19 +438,19 @@ box-shadow:0 0 0 2px color-mix(in srgb,var(--crystal) 60%,transparent),0 0 18px 
 /* buttons & controls */
 .btn{background:color-mix(in srgb,var(--surface) 80%,transparent);box-shadow:var(--edge);transition:border-color .12s,box-shadow .12s,transform .12s}
 .btn:hover{border-color:color-mix(in srgb,var(--crystal) 60%,var(--line));box-shadow:var(--edge),0 0 16px -6px color-mix(in srgb,var(--crystal) 70%,transparent)}
-.btn.primary{background:var(--grad-accent);border-color:transparent;color:#fff;box-shadow:0 6px 20px -8px rgba(139,92,246,.8),inset 0 1px 0 rgba(255,255,255,.25)}
+.btn.primary{background:var(--grad-accent);border-color:transparent;color:#fff;box-shadow:0 6px 20px -8px rgba(198,61,39,.8),inset 0 1px 0 rgba(255,255,255,.25)}
 .btn.primary:hover{filter:brightness(1.08)}
 /* Boss HP Table entry: a slim clickable banner between the summary and the runs. */
 .hp-strip{display:flex;align-items:center;gap:16px;width:100%;text-align:left;padding:12px 18px;border-radius:var(--r);border:1px solid color-mix(in srgb,#e0342f 35%,var(--line));
 background:linear-gradient(90deg,color-mix(in srgb,#e0342f 16%,var(--surface)),var(--surface) 55%,color-mix(in srgb,var(--crystal) 10%,var(--surface)));box-shadow:var(--edge),var(--lift);color:var(--ink);transition:border-color .15s,box-shadow .15s}
-.hp-strip:hover{border-color:color-mix(in srgb,#e0342f 70%,var(--line));box-shadow:var(--edge),0 10px 30px -14px rgba(224,52,47,.6)}
+.hp-strip:hover{border-color:color-mix(in srgb,#e0342f 70%,var(--line));box-shadow:var(--edge),0 10px 30px -14px rgba(179,22,27,.6)}
 .hp-strip-icons{display:flex;flex:none}
 .hp-strip-icons img{width:38px;height:38px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px var(--surface),0 0 0 3px color-mix(in srgb,#e0342f 55%,transparent);background:var(--sunk)}
 .hp-strip-icons img + img{margin-left:-10px}
 .hp-strip-text{display:grid;gap:1px;flex:1;min-width:0}
 .hp-strip-text b{font:800 1.02rem/1.2 var(--f-display)}
 .hp-strip-text span{font-size:.84rem;color:var(--muted)}
-.hp-strip-go{display:flex;align-items:center;gap:4px;flex:none;font-weight:700;font-size:.88rem;color:#fff;padding:7px 12px 7px 14px;border-radius:8px;background:var(--grad-hp);box-shadow:0 6px 16px -8px rgba(224,52,47,.9),inset 0 1px 0 rgba(255,255,255,.25)}
+.hp-strip-go{display:flex;align-items:center;gap:4px;flex:none;font-weight:700;font-size:.88rem;color:#fff;padding:7px 12px 7px 14px;border-radius:8px;background:var(--grad-hp);box-shadow:0 6px 16px -8px rgba(179,22,27,.9),inset 0 1px 0 rgba(255,255,255,.25)}
 /* HEXA banner layout (the dialog's own styles are in hexa.css). */
 .filter button[aria-pressed="true"]{background:var(--grad-gold);color:#3a2600;box-shadow:0 0 14px -4px rgba(245,185,58,.8)}
 label.f input,label.f select,.price-in,.bparty select{background:color-mix(in srgb,var(--bg) 70%,var(--surface))}
@@ -469,7 +472,7 @@ box-shadow:0 30px 80px -24px rgba(0,0,0,.75),0 0 0 1px rgba(255,255,255,.03) ins
 -webkit-mask-image:linear-gradient(180deg,#000 30%,transparent);mask-image:linear-gradient(180deg,#000 30%,transparent)}
 .bcard.on{border-color:transparent;background:var(--panel-bg);box-shadow:var(--glow-accent)}
 .bcard-icon .bicon{border-radius:50%;box-shadow:0 0 0 2px color-mix(in srgb,var(--crystal) 50%,transparent),0 6px 16px -6px rgba(0,0,0,.6)}
-.diff[aria-checked="true"]{background:var(--grad-accent);border-color:transparent;box-shadow:0 4px 14px -6px rgba(139,92,246,.9)}
+.diff[aria-checked="true"]{background:var(--grad-accent);border-color:transparent;box-shadow:0 4px 14px -6px rgba(198,61,39,.9)}
 /* boss HP table */
 .hcard{position:relative;isolation:isolate;overflow:hidden;background:var(--panel-bg);box-shadow:var(--edge),var(--lift);padding:0 12px 14px;gap:12px}
 .hcard-top{margin:0 -12px;padding:14px 12px 10px;position:relative}
@@ -478,9 +481,9 @@ box-shadow:0 30px 80px -24px rgba(0,0,0,.75),0 0 0 1px rgba(255,255,255,.03) ins
 .hcard-top .bicon{border:0;box-shadow:0 0 0 2px rgba(255,255,255,.85),0 0 16px -2px color-mix(in srgb,var(--crystal) 80%,transparent)}
 .hcard h4{text-shadow:0 1px 8px rgba(0,0,0,.45)}
 .hdiffs{background:color-mix(in srgb,var(--sunk) 80%,transparent);backdrop-filter:blur(6px)}
-.hdiffs button[aria-pressed="true"]{background:var(--grad-accent);color:#fff;box-shadow:0 3px 12px -4px rgba(139,92,246,.9)}
+.hdiffs button[aria-pressed="true"]{background:var(--grad-accent);color:#fff;box-shadow:0 3px 12px -4px rgba(198,61,39,.9)}
 .hstat{background:color-mix(in srgb,var(--sunk) 70%,var(--surface));box-shadow:var(--edge)}
-.hbars span{background:var(--grad-hp);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 3px 10px -4px rgba(224,52,47,.8);text-shadow:0 1px 1px rgba(0,0,0,.35)}
+.hbars span{background:var(--grad-hp);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 3px 10px -4px rgba(179,22,27,.8);text-shadow:0 1px 1px rgba(0,0,0,.35)}
 /* Cards in a row share the tallest one's height; the footer stays pinned to the bottom so the links line up. */
 .card{display:flex;flex-direction:column}
 .card-foot{margin-top:auto}
@@ -506,13 +509,6 @@ box-shadow:0 30px 80px -24px rgba(0,0,0,.75),0 0 0 1px rgba(255,255,255,.03) ins
 .filter > span{display:none}
 /* An empty error banner shouldn't add a grid gap under the header. */
 #banner:empty{display:none}
-/* Light theme: clearer, less washed-out boss banners. */
-:root[data-theme="light"] .card-head::before{opacity:.75;filter:blur(18px) saturate(1.1)}
-:root[data-theme="light"] .card-head::after{background:linear-gradient(180deg,color-mix(in srgb,var(--surface) 20%,transparent),var(--surface) 88%)}
-@media (prefers-color-scheme: light){
-:root:not([data-theme="dark"]) .card-head::before{opacity:.75;filter:blur(18px) saturate(1.1)}
-:root:not([data-theme="dark"]) .card-head::after{background:linear-gradient(180deg,color-mix(in srgb,var(--surface) 20%,transparent),var(--surface) 88%)}
-}
 @media (hover:hover) and (prefers-reduced-motion:no-preference){
 .hcard:hover,.bcard:hover{transform:translateY(-2px)}
 .hcard,.bcard{transition:transform .15s ease,box-shadow .15s ease}
@@ -562,10 +558,84 @@ box-shadow:0 30px 80px -24px rgba(0,0,0,.75),0 0 0 1px rgba(255,255,255,.03) ins
 .ticker .count{font:700 1.3rem var(--f-mono);font-variant-numeric:tabular-nums}
 .ticker .when{font-size:.85rem;color:var(--muted)}
 .ticker.warn .count{font-size:1rem;color:var(--warn)}
+/* ---------- Henesys details ---------- */
+/* The storybook face is for big titles only; at name size its i and l look alike. */
+h1,h2{font-weight:400;letter-spacing:.005em}
+h3,.hcard h4,.bcard h4,.hp-strip-text b,.sprite.ph,.bicon{font-family:var(--f-body);font-weight:900;letter-spacing:-.005em}
+h2{font-size:1.4rem}
+.num,.price,.party,.hstat b,.hbars,td.r{font-variant-numeric:tabular-nums}
+/* Labels in plain sentence case instead of small mono capitals. */
+.eyebrow,.role,.ghead > *,th,.wk-label,.hstat span,.cleared-head,.mini{letter-spacing:0;text-transform:none;font-family:var(--f-body);font-weight:700;font-size:.8rem}
+.stat .v,.alltime b{font-weight:800}
+.stat .v{font-size:clamp(1.4rem,2.5cqi,1.9rem)}
+.price,.party.grouped{font-size:.9rem;font-weight:800}
+.party{font-size:.86rem}
+/* Raised buttons, like the game's own: a solid lower edge that goes down when pressed. */
+.btn,.hp-strip-go,.filter button[aria-pressed="true"]{border-radius:11px;font-weight:800}
+.btn{background:var(--surface);box-shadow:0 3px 0 var(--line)}
+.btn:hover{box-shadow:0 3px 0 color-mix(in srgb,var(--crystal) 60%,var(--line))}
+.btn.primary{background:var(--grad-accent);box-shadow:0 3px 0 var(--accent-edge)}
+.btn.primary:hover{box-shadow:0 3px 0 var(--accent-edge)}
+.btn.danger.armed{color:light-dark(#fff,#3b0f1d)}
+.btn:active:not(:disabled),.chan-go:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+.btn:disabled{opacity:.55}
+.hp-strip .hp-strip-go{background:var(--grad-hp);box-shadow:0 3px 0 #7d0f13}
+.hexa-strip .hp-strip-go{background:var(--grad-accent);box-shadow:0 3px 0 var(--accent-edge)}
+.hp-strip.chan-strip .hp-strip-go{background:linear-gradient(#3b8a45,#2c7436);box-shadow:0 3px 0 #1b4d23}
+.hp-strip.loot-strip .hp-strip-go{background:var(--grad-gold);color:#3a2600;box-shadow:0 3px 0 #a87716}
+.hp-strip.loot-strip.running .hp-strip-go{background:var(--sunk);color:var(--ink);box-shadow:0 3px 0 var(--line)}
+.filter button[aria-pressed="true"]{box-shadow:0 3px 0 #a87716}
+.hp-strip,.hp-strip.chan-strip,.hp-strip.loot-strip{background:color-mix(in srgb,var(--sunk) 55%,var(--surface));border-color:var(--line)}
+.chan-mark,.loot-mark,.hexa-mark{filter:none!important}
+/* Solid bars, no neon. */
+.earn-bar,.cap-bar{height:9px;border-radius:99px;box-shadow:none;background:var(--sunk)}
+.earn-bar i,.cap-bar i,.hbar{box-shadow:none}
+.earn-bar i,.goal-bar i,.hbar{background:var(--grad-gold)}
+.cap-bar i:not(.over){background:var(--grad-crystal)}
+.diff[aria-checked="true"],.diff[aria-checked="true"] .num{color:#fff}
+/* Card headers: a strip of sky. */
+.card-head::before{display:none}
+.card .card-head::after{background:linear-gradient(light-dark(#d3ebf0,#24495a),var(--surface))}
+.goal-bar{height:16px}
+.goal-bar.reached i{background:var(--grad-good)}
+.boss[aria-pressed="true"] .box{box-shadow:none}
+.boss[aria-pressed="true"] .box::after{border-color:#10240f}
+.ghead,.ghead.done{background:var(--sunk)}
+.card-foot,.modal-foot{background:color-mix(in srgb,var(--sunk) 55%,var(--surface))}
+.modal{background:var(--surface);border-color:var(--line);border-radius:18px}
+.modal::backdrop{background:rgba(6,18,23,.72)}
+/* Avatars stand on a little hill. */
+.sprite,.card.main .sprite{box-shadow:0 0 0 3px var(--surface),0 0 0 5px var(--line);
+background:radial-gradient(ellipse 75% 42% at 50% 104%,light-dark(#83c08f,#4f8f5c) 98%,transparent),linear-gradient(light-dark(#a9d8ea,#1d4260),light-dark(#e2f3ea,#3f7480))}
+.card.main .sprite{box-shadow:0 0 0 3px var(--surface),0 0 0 5px #f2b84b}
+.card-title h3{font-size:1.3rem;text-shadow:none}
+.card.main .role{box-shadow:none}
+.role{border-radius:99px;padding:5px 10px}
+.clock{backdrop-filter:none;background:var(--surface)}
+.clock::before{box-shadow:none!important}
+.clock b{font-weight:800;font-variant-numeric:tabular-nums}
+.app-version{color:light-dark(#2f5058,#c4d8d6);font-size:.8rem}
 </style>
-<link rel="stylesheet" href="hexa.css?v=1.9.5">
+<link rel="stylesheet" href="hexa.css?v=1.9.6">
 </head>
 <body>
+<div class="scene" aria-hidden="true">
+<svg viewBox="-1200 0 4000 330">
+<circle class="orb" cx="664" cy="52" r="25"/>
+<g class="star"><circle cx="90" cy="60" r="1.6"/><circle cx="250" cy="24" r="2"/><circle cx="430" cy="92" r="1.5"/><circle cx="560" cy="34" r="2"/><circle cx="690" cy="112" r="1.4"/><circle cx="930" cy="26" r="1.7"/><circle cx="1050" cy="104" r="1.5"/><circle cx="1210" cy="18" r="2"/><circle cx="1390" cy="70" r="1.5"/><circle cx="1530" cy="34" r="2"/></g>
+<g class="cloud"><path transform="translate(70 -26)" d="M560 96a18 18 0 0 1 30-14 24 24 0 0 1 44 4 16 16 0 0 1 12 30h-78a14 14 0 0 1-8-20z"/><path d="M980 60a14 14 0 0 1 24-10 20 20 0 0 1 36 4 13 13 0 0 1 8 24h-62a12 12 0 0 1-6-18z"/></g>
+<path class="far" d="M-1200 180q300-70 600-10t600 20q190-80 400-20t430-20 400 10 370-30q300-40 600 20t600 0v200h-4000z"/>
+<g class="tree"><circle cx="330" cy="160" r="20"/><circle cx="356" cy="152" r="26"/><circle cx="384" cy="164" r="19"/><circle cx="1130" cy="152" r="22"/><circle cx="1158" cy="146" r="27"/><circle cx="1188" cy="154" r="20"/></g>
+<path class="mid" d="M-1200 206q300-40 600 0t600 12q220-60 470-14t470-8 660 0q300-30 600 10t600-10v150h-4000z"/>
+<g class="village">
+<g><path class="stem" d="M596 158h50l6 48h-62z"/><path class="door" d="M613 206v-20a8 8 0 0 1 16 0v20z"/><path class="cap" d="M572 164c0-32 22-52 49-52s49 20 49 52q-49 12-98 0z"/><circle class="spot" cx="604" cy="142" r="8"/><circle class="spot" cx="634" cy="132" r="6"/><circle class="spot" cx="650" cy="153" r="5"/></g>
+<g><path class="stem" d="M706 172h36l4 30h-44z"/><circle class="win" cx="724" cy="185" r="6"/><path class="cap2" d="M688 176c0-23 16-37 36-37s36 14 36 37q-36 9-72 0z"/><circle class="spot" cx="712" cy="160" r="5"/><circle class="spot" cx="736" cy="156" r="4"/></g>
+<g><path class="stem" d="M900 162h44l5 40h-54z"/><circle class="win" cx="911" cy="182" r="6"/><circle class="win" cx="933" cy="182" r="6"/><path class="cap" d="M878 167c0-28 19-46 44-46s44 18 44 46q-44 11-88 0z"/><circle class="spot" cx="907" cy="146" r="7"/><circle class="spot" cx="935" cy="140" r="5"/></g>
+</g>
+<path class="near" d="M-1200 236q300-30 600 0t600 10q260-52 560-22t520-6 520 10q300-30 600 0t600 0v110h-4000z"/>
+</svg>
+<i class="leaf" style="left:22%"></i><i class="leaf" style="left:38%;animation-delay:.7s"></i><i class="leaf" style="left:52%;animation-delay:.2s"></i><i class="leaf" style="left:64%;animation-delay:1.3s"></i><i class="leaf" style="left:78%;animation-delay:.5s"></i><i class="leaf" style="left:93%;animation-delay:1s"></i>
+</div>
 <div class="wrap">
 <header class="top">
 <div class="title">
@@ -596,7 +666,7 @@ box-shadow:0 30px 80px -24px rgba(0,0,0,.75),0 0 0 1px rgba(255,255,255,.03) ins
 <span class="hp-strip-go" aria-hidden="true">View <svg viewBox="0 0 24 24" width="16" height="16"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
 </button>
 <button class="hp-strip hexa-strip" id="hexaBtn" type="button">
-<svg class="hexa-mark" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="hexaMarkG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c9a6ff"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient></defs><path d="M20 3.5l13.6 7.85a3 3 0 0 1 1.5 2.6v12.1a3 3 0 0 1-1.5 2.6L20 36.5 6.4 28.65a3 3 0 0 1-1.5-2.6v-12.1a3 3 0 0 1 1.5-2.6z" fill="none" stroke="url(#hexaMarkG)" stroke-width="3" stroke-linejoin="round"/><path d="M12.5 16.5l6 11 9.5-15.5" fill="none" stroke="url(#hexaMarkG)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M16.2 16.2l3.6 6.6" stroke="url(#hexaMarkG)" stroke-width="2" stroke-linecap="round" opacity=".7"/></svg>
+<svg class="hexa-mark" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="hexaMarkG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffcf66"/><stop offset="1" stop-color="#e2573d"/></linearGradient></defs><path d="M20 3.5l13.6 7.85a3 3 0 0 1 1.5 2.6v12.1a3 3 0 0 1-1.5 2.6L20 36.5 6.4 28.65a3 3 0 0 1-1.5-2.6v-12.1a3 3 0 0 1 1.5-2.6z" fill="none" stroke="url(#hexaMarkG)" stroke-width="3" stroke-linejoin="round"/><path d="M12.5 16.5l6 11 9.5-15.5" fill="none" stroke="url(#hexaMarkG)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M16.2 16.2l3.6 6.6" stroke="url(#hexaMarkG)" stroke-width="2" stroke-linecap="round" opacity=".7"/></svg>
 <span class="hp-strip-text"><b>HEXA Matrix</b><span>HEXA nodes &amp; stats, Erda Link for SHINE classes</span></span>
 <span class="hp-strip-go" aria-hidden="true">Open <svg viewBox="0 0 24 24" width="16" height="16"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
 </button>
@@ -730,6 +800,6 @@ box-shadow:0 30px 80px -24px rgba(0,0,0,.75),0 0 0 1px rgba(255,255,255,.03) ins
 <dialog id="hpDialog" class="modal" aria-labelledby="hpTitle"></dialog>
 <dialog id="hexaDialog" class="modal" aria-labelledby="hexaTitle"></dialog>
 <dialog id="dropDialog" class="modal" aria-labelledby="dropTitle"></dialog>
-<script src="app.js?v=1.9.5"></script>
+<script src="app.js?v=1.9.6"></script>
 </body>
 </html>
