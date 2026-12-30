@@ -85,5 +85,16 @@
 
   <script src="data.js?v=4"></script>
   <script src="app.js?v=4"></script>
+  <!-- Visit counts (Cloudflare Web Analytics), on pokemon.howtep.dev only, not the github.io copy.
+       The token is public by design. -->
+  <script>
+    if (location.hostname === "pokemon.howtep.dev") {
+      const s = document.createElement("script");
+      s.type = "module";
+      s.src = "https://static.cloudflareinsights.com/beacon.min.js";
+      s.dataset.cfBeacon = JSON.stringify({ token: "0f436d897b314a359260fb1d9e510d2b", spa: false });
+      document.body.append(s);
+    }
+  </script>
 </body>
 </html>
